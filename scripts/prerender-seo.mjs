@@ -1,5 +1,5 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 
 const distDir = new URL("../dist/", import.meta.url);
 const baseHtml = await readFile(new URL("index.html", distDir), "utf8");
@@ -111,6 +111,74 @@ const routes = [
       ["Microwave", "£20"],
     ],
   },
+  ...[
+  {
+    "path": "commercial-cleaning-winchester",
+    "title": "Commercial Cleaning Winchester | ROBIGO",
+    "description": "Commercial cleaning for offices, hospitality venues, hotels, Airbnb and rental properties in Winchester. Carpet, upholstery and suitable hard-floor care with a £50 minimum booking and no call-out charge.",
+    "h1": "Commercial Cleaning in Winchester",
+    "intro": "Professional carpet and upholstery care and chemical-free dry steam cleaning for suitable hard floors. Out-of-hours appointments and fixed quotations are available.",
+    "image": "/images/commercial/business-hero-mobile-safe.jpg",
+    "links": [
+      [
+        "/business/offices",
+        "Office cleaning"
+      ],
+      [
+        "/business/hospitality",
+        "Hospitality cleaning"
+      ],
+      [
+        "/business/accommodation",
+        "Hotel and Airbnb cleaning"
+      ],
+      [
+        "/business/rental-properties",
+        "Rental property cleaning"
+      ]
+    ]
+  },
+  {
+    "path": "more-about-robigo",
+    "title": "More About ROBIGO | Winchester Cleaning Service",
+    "description": "Meet ROBIGO, view professional cleaning results, prices, service areas and helpful answers for customers around Winchester.",
+    "h1": "More About ROBIGO",
+    "intro": "Learn about our standards, see real cleaning results and find helpful information before booking. ROBIGO provides carpet, upholstery, rug, mattress, oven and suitable hard-floor cleaning in Winchester and surrounding areas.",
+    "image": "/og-image.jpg"
+  },
+  {
+    "path": "business/offices",
+    "title": "OFFICES & OFFICE BUILDINGS Cleaning Winchester | ROBIGO",
+    "description": "Professional carpet, upholstery and suitable hard-floor cleaning for individual offices, managed office buildings, receptions, meeting rooms and shared spaces in Winchester.",
+    "h1": "Office and Office Building Cleaning in Winchester",
+    "intro": "Commercial carpet cleaning, meeting-room chairs, reception seating and suitable sealed hard floors. Out-of-hours appointments can be arranged.",
+    "image": "/images/commercial/commercial-office-hero.webp"
+  },
+  {
+    "path": "business/hospitality",
+    "title": "BARS, RESTAURANTS & HOSPITALITY Cleaning Winchester | ROBIGO",
+    "description": "Detailed cleaning for the carpets, upholstered chairs, booths and banquettes your customers see and use throughout every service.",
+    "h1": "Hospitality Cleaning in Winchester",
+    "intro": "Professional cleaning for restaurant, pub and bar carpets, dining chairs, booths and suitable hard floors, with appointments outside opening hours.",
+    "image": "/images/commercial/commercial-restaurant-booths.webp"
+  },
+  {
+    "path": "business/accommodation",
+    "title": "AIRBNB, HOTELS & BOOKING.COM PROPERTIES Cleaning Winchester | ROBIGO",
+    "description": "Professional deep cleaning for accommodation providers who depend on presentation, comfort and strong guest impressions.",
+    "h1": "Hotel and Airbnb Cleaning in Winchester",
+    "intro": "Professional carpet, mattress and upholstery cleaning for hotels, B&Bs and serviced accommodation, arranged around booking periods.",
+    "image": "/images/commercial/commercial-airbnb.webp"
+  },
+  {
+    "path": "business/rental-properties",
+    "title": "RENTAL & TENANCY PROPERTIES Cleaning Winchester | ROBIGO",
+    "description": "Carpet, upholstery and suitable hard-floor cleaning after move-out or before move-in, helping rental properties feel fresh and ready to occupy.",
+    "h1": "Rental Property Carpet and Upholstery Cleaning in Winchester",
+    "intro": "End-of-tenancy carpet and rug cleaning, furnished-property upholstery, mattresses and suitable sealed hard floors.",
+    "image": "/images/commercial/commercial-rental-property.webp"
+  }
+],
 ];
 
 function escapeHtml(value) {
@@ -122,7 +190,7 @@ function escapeHtml(value) {
 }
 
 function staticContent(route) {
-  const priceRows = route.prices
+  const priceRows = (route.prices ?? [])
     .map(
       ([label, price]) =>
         `<li><span>${escapeHtml(label)}</span> <strong>${escapeHtml(price)}</strong></li>`,
@@ -135,12 +203,14 @@ function staticContent(route) {
       <p>ROBIGO · Winchester Cleaning Service</p>
       <h1>${escapeHtml(route.h1)}</h1>
       <p>${escapeHtml(route.intro)}</p>
-      <p><strong>£50 minimum booking · No call-out charge · 7 days a week</strong></p>
+      <p><strong>No call-out charge within our regular service area · 7 days a week</strong></p>
     </section>
-    <section>
-      <h2>${escapeHtml(route.h1.replace("Professional ", ""))} Prices</h2>
-      <ul>${priceRows}</ul>
-    </section>
+    ${priceRows ? `<section><h2>Prices</h2><ul>${priceRows}</ul></section>` : ""}
+    <nav aria-label="Related cleaning services">
+      <a href="/">ROBIGO home</a>
+      ${(route.links ?? (route.path.startsWith("business/") ? [["/commercial-cleaning-winchester", "Commercial cleaning"]] : routes.filter(r => r.prices && r.path !== route.path).map(r => ["/"+r.path,r.h1]))).map(([href,label])=>`<a href="${escapeHtml(href)}">${escapeHtml(label)}</a>`).join(" ")}
+    </nav>
+    <p><a href="tel:+447777449931">Call 07777 449931</a> · <a href="https://wa.me/447777449931?text=Hi%20ROBIGO%2C%20I%20would%20like%20a%20quotation.">Request a WhatsApp quote</a></p>
     <section>
       <h2>ROBIGO Service Area</h2>
       <ul>${areaItems}</ul>
@@ -153,22 +223,35 @@ for (const route of routes) {
   let html = baseHtml;
 
   html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(route.title)}</title>`);
-  html = html.replace(
-    /<meta\s+data-rh="true"\s+name="description"\s+content="[^"]*"\s*\/>/i,
-    `<meta data-rh="true" name="description" content="${escapeHtml(route.description)}" />`,
-  );
-  html = html.replace(
-    /<link\s+data-rh="true"\s+rel="canonical"\s+href="[^"]*"\s*\/>/i,
-    `<link data-rh="true" rel="canonical" href="${canonical}" />`,
-  );
+  // Match tags regardless of whitespace or attribute order in Vite output.
+  const setMeta = (attr, key, value) => {
+    const pattern = new RegExp('<meta[^>]* '+attr+'="'+key+'"[^>]*>', 'gi');
+    const tag = '<meta data-rh="true" '+attr+'="'+key+'" content="'+escapeHtml(value)+'" />';
+    if (!pattern.test(html)) throw new Error("Missing metadata: "+key);
+    html = html.replace(pattern, () => tag);
+  };
+  html = html.replace(/<link\b(?=[^>]*\brel="canonical")[^>]*>/gi, () => '<link data-rh="true" rel="canonical" href="'+canonical+'" />');
+  setMeta("name", "description", route.description);
+  setMeta("property", "og:url", canonical);
+  setMeta("property", "og:title", route.title);
+  setMeta("property", "og:description", route.description);
+  setMeta("name", "twitter:title", route.title);
+  setMeta("name", "twitter:description", route.description);
+  const image = "https://robigo.co.uk" + (route.image ?? "/images/services/hero.png");
+  setMeta("property", "og:image", image);
+  setMeta("name", "twitter:image", image);
+  setMeta("property", "og:image:alt", route.h1);
+  setMeta("name", "twitter:image:alt", route.h1);
   html = html.replace(
     '<div id="root"></div>',
     `<div id="root">${staticContent(route)}</div>`,
   );
 
-  const routeDir = join(distDir.pathname, route.path);
-  await mkdir(routeDir, { recursive: true });
-  await writeFile(join(routeDir, "index.html"), html, "utf8");
+  // Use flat HTML files to keep the established extensionless canonical URLs.
+  // Cloudflare Pages otherwise redirects directory index URLs to trailing slashes.
+  const routeFile = join(distDir.pathname, route.path + ".html");
+  await mkdir(dirname(routeFile), { recursive: true });
+  await writeFile(routeFile, html, "utf8");
 }
 
-console.log(`Prerendered ${routes.length} SEO service routes.`);
+console.log("Prerendered " + routes.length + " public SEO routes.");

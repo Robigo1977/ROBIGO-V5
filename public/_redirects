@@ -1,5 +1,18 @@
-# ROBIGO clean URL routing for Cloudflare Pages
+# ROBIGO canonical routes; Pages handles SPA fallback natively.
 /dry-steam /steam-cleaning-winchester 301
 /dry-steam/ /steam-cleaning-winchester 301
+/business /commercial-cleaning-winchester 301
+/business/ /commercial-cleaning-winchester 301
+/carpet-cleaning-winchester/ /carpet-cleaning-winchester 301
+/rug-cleaning-winchester/ /rug-cleaning-winchester 301
+/upholstery-cleaning-winchester/ /upholstery-cleaning-winchester 301
+/mattress-cleaning-winchester/ /mattress-cleaning-winchester 301
+/steam-cleaning-winchester/ /steam-cleaning-winchester 301
+/oven-cleaning-winchester/ /oven-cleaning-winchester 301
+/commercial-cleaning-winchester/ /commercial-cleaning-winchester 301
+/more-about-robigo/ /more-about-robigo 301
+/business/offices/ /business/offices 301
+/business/hospitality/ /business/hospitality 301
+/business/accommodation/ /business/accommodation 301
+/business/rental-properties/ /business/rental-properties 301
 /dry-steam/* /steam-cleaning-winchester 301
-/* /index.html 200

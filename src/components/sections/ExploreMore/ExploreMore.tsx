@@ -37,7 +37,7 @@ export default function ExploreMore() {
           </ul>
 
           <div className={styles.links}>
-            <Link className={styles.businessLink} to="/business">
+            <Link className={styles.businessLink} to="/commercial-cleaning-winchester">
               Explore Business Cleaning
               <ArrowRight aria-hidden="true" />
             </Link>

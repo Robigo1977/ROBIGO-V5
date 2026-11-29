@@ -54,4 +54,16 @@
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
+  <url>
+    <loc>https://robigo.co.uk/business/offices</loc>
+  </url>
+  <url>
+    <loc>https://robigo.co.uk/business/hospitality</loc>
+  </url>
+  <url>
+    <loc>https://robigo.co.uk/business/accommodation</loc>
+  </url>
+  <url>
+    <loc>https://robigo.co.uk/business/rental-properties</loc>
+  </url>
 </urlset>
