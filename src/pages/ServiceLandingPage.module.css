@@ -195,3 +195,7 @@
     align-items: flex-start;
   }
 }
+
+.faqItem { margin: .65rem 0; border: 1px solid rgba(15,108,189,.16); border-radius: 12px; background: #fff; }
+.faqItem summary { padding: 1rem; cursor: pointer; font-weight: 700; }
+.faqItem p { padding: 0 1rem 1rem; margin: 0; line-height: 1.65; color: #526273; }

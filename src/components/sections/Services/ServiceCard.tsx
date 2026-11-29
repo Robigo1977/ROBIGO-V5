@@ -55,7 +55,7 @@ export default function ServiceCard({ service }: ServiceCardProps) {
       )}
 
       <div className={styles.cardActions}>
-        <a className={styles.detailsLink} href={service.href}>
+        <a className={styles.detailsLink} href={service.href} aria-label={`More details about ${service.title} in Winchester`}>
           More details
         </a>
         <a

@@ -1,13 +1,10 @@
 import Container from "../../ui/Container";
+import serviceContent from "../../../seo/service-content.json";
 
 import styles from "./CarpetCleaningPage.module.css";
 
 const questions = [
-  {
-    question: "How much does carpet cleaning cost in Winchester?",
-    answer:
-      "ROBIGO prices carpet cleaning by the measured area. The minimum charge is £60, and larger areas receive a lower price per square metre. Quotations are free, with no call-out charge within our regular service area.",
-  },
+  ...serviceContent.carpet.faq,
   {
     question: "How long do carpets take to dry after cleaning?",
     answer:

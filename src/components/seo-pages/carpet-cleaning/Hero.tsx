@@ -1,4 +1,5 @@
 import Container from "../../ui/Container";
+import serviceContent from "../../../seo/service-content.json";
 import Button from "../../ui/Button";
 import { site } from "../../../config/site";
 
@@ -30,9 +31,7 @@ export default function Hero() {
           </h1>
 
           <p className={styles.heroLead}>
-            Bring your carpets back to life with professional deep cleaning.
-            ROBIGO removes embedded dirt, everyday stains and odours with
-            professional extraction equipment and clear room-based prices.
+            {serviceContent.carpet.intro}
           </p>
 
           <Button href={site.whatsappMessage("Hi ROBIGO, I would like a free quotation for carpet cleaning.")} target="_blank" rel="noopener noreferrer" size="lg">

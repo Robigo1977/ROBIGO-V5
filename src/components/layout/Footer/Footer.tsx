@@ -5,10 +5,13 @@ import { site } from "../../../config/site";
 import styles from "./Footer.module.css";
 
 const services = [
-  "Carpet Cleaning",
-  "Upholstery Cleaning",
-  "Mattress Cleaning",
-  "Steam Cleaning",
+  ["Carpet Cleaning", "/carpet-cleaning-winchester"],
+  ["Upholstery & Sofa Cleaning", "/upholstery-cleaning-winchester"],
+  ["Oven Cleaning", "/oven-cleaning-winchester"],
+  ["Rug Cleaning", "/rug-cleaning-winchester"],
+  ["Mattress Cleaning", "/mattress-cleaning-winchester"],
+  ["Hard-Floor Steam Cleaning", "/steam-cleaning-winchester"],
+  ["Commercial Cleaning", "/commercial-cleaning-winchester"],
 ];
 
 export default function Footer() {
@@ -32,9 +35,9 @@ export default function Footer() {
           <section className={styles.column}>
             <h3>Services</h3>
 
-            <ul>
-              {services.map((service) => (
-                <li key={service}>{service}</li>
+            <ul className={styles.serviceLinks}>
+              {services.map(([label, href]) => (
+                <li key={href}><a href={href}>{label}</a></li>
               ))}
             </ul>
           </section>

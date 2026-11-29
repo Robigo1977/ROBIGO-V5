@@ -100,16 +100,16 @@ export default function CommercialCleaningWinchester() {
     <main>
       <SEO
         config={{
-          title: "Commercial Cleaning Winchester | ROBIGO",
+          title: "Commercial Carpet & Floor Cleaning Winchester | ROBIGO",
           description:
             "Commercial cleaning for offices, hospitality venues, hotels, Airbnb and rental properties in Winchester. Carpet, upholstery and suitable hard-floor care with a £50 minimum booking and no call-out charge.",
           canonical: "https://robigo.co.uk/commercial-cleaning-winchester",
-          ogTitle: "Commercial Cleaning Winchester | ROBIGO",
+          ogTitle: "Commercial Carpet & Floor Cleaning Winchester | ROBIGO",
           ogDescription:
             "Flexible professional cleaning for Winchester businesses.",
           ogImage:
             "https://robigo.co.uk/images/commercial/business-hero-mobile-safe.jpg",
-          twitterTitle: "Commercial Cleaning Winchester | ROBIGO",
+          twitterTitle: "Commercial Carpet & Floor Cleaning Winchester | ROBIGO",
           twitterDescription:
             "Flexible professional cleaning for Winchester businesses.",
           twitterImage:
@@ -148,8 +148,8 @@ export default function CommercialCleaningWinchester() {
                 </span>
               </h1>
               <p className={styles.heroText}>
-                Premium carpet and upholstery care, plus chemical-free dry-steam
-                cleaning for suitable hard floors — for businesses that care about
+                Commercial carpet and upholstery cleaning, plus chemical-free dry-steam
+                cleaning for suitable hard floors in Winchester — for businesses that care about
                 presentation, hygiene and customer confidence.
               </p>
               <p className={styles.heroMeta}>

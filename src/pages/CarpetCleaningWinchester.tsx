@@ -4,6 +4,7 @@ import CarpetPrices from "../components/seo-pages/carpet-cleaning/CarpetPrices";
 import FAQ from "../components/seo-pages/carpet-cleaning/FAQ";
 import CTA from "../components/seo-pages/carpet-cleaning/CTA";
 import SEO from "../seo/SEO";
+import serviceContent from "../seo/service-content.json";
 import businessSchema from "../seo/schema";
 import { site } from "../config/site";
 
@@ -47,17 +48,17 @@ export default function CarpetCleaningWinchester() {
     <main>
       <SEO
         config={{
-          title: "Carpet Cleaning Winchester | ROBIGO",
+          title: serviceContent.carpet.title,
           description:
-            "Professional carpet cleaning in Winchester with simple room pricing, free call-out and a £50 minimum total booking. Local, fully insured ROBIGO service.",
+            serviceContent.carpet.description,
           canonical: "https://robigo.co.uk/carpet-cleaning-winchester",
-          ogTitle: "Carpet Cleaning Winchester | ROBIGO",
+          ogTitle: serviceContent.carpet.title,
           ogDescription:
-            "Professional local carpet cleaning in Winchester with clear room prices and free call-out.",
+            serviceContent.carpet.description,
           ogImage: "https://robigo.co.uk/images/services/hero.png",
-          twitterTitle: "Carpet Cleaning Winchester | ROBIGO",
+          twitterTitle: serviceContent.carpet.title,
           twitterDescription:
-            "Professional local carpet cleaning in Winchester with clear room prices and free call-out.",
+            serviceContent.carpet.description,
           twitterImage: "https://robigo.co.uk/images/services/hero.png",
         }}
         schema={[businessSchema, carpetServiceSchema, breadcrumbSchema]}

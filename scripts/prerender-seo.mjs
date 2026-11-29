@@ -3,6 +3,7 @@ import { dirname, join } from "node:path";
 
 const distDir = new URL("../dist/", import.meta.url);
 const baseHtml = await readFile(new URL("index.html", distDir), "utf8");
+const serviceContent = JSON.parse(await readFile(new URL("../src/seo/service-content.json", import.meta.url), "utf8"));
 
 const areas = [
   "Winchester",
@@ -114,7 +115,7 @@ const routes = [
   ...[
   {
     "path": "commercial-cleaning-winchester",
-    "title": "Commercial Cleaning Winchester | ROBIGO",
+    "title": "Commercial Carpet & Floor Cleaning Winchester | ROBIGO",
     "description": "Commercial cleaning for offices, hospitality venues, hotels, Airbnb and rental properties in Winchester. Carpet, upholstery and suitable hard-floor care with a £50 minimum booking and no call-out charge.",
     "h1": "Commercial Cleaning in Winchester",
     "intro": "Professional carpet and upholstery care and chemical-free dry steam cleaning for suitable hard floors. Out-of-hours appointments and fixed quotations are available.",
@@ -181,6 +182,11 @@ const routes = [
 ],
 ];
 
+for (const route of routes) {
+  const shared = Object.values(serviceContent).find(item => item.path === route.path);
+  if (shared) Object.assign(route, shared);
+}
+
 function escapeHtml(value) {
   return value
     .replaceAll("&", "&amp;")
@@ -205,7 +211,8 @@ function staticContent(route) {
       <p>${escapeHtml(route.intro)}</p>
       <p><strong>No call-out charge within our regular service area · 7 days a week</strong></p>
     </section>
-    ${priceRows ? `<section><h2>Prices</h2><ul>${priceRows}</ul></section>` : ""}
+    ${priceRows ? `<section><h2>Prices</h2><p>£50 minimum total residential booking. No call-out charge.</p><ul>${priceRows}</ul></section>` : ""}
+    ${route.faq ? `<section><h2>Frequently asked questions</h2>${route.faq.map(item => `<details><summary>${escapeHtml(item.question)}</summary><p>${escapeHtml(item.answer)}</p></details>`).join("")}</section>` : ""}
     <nav aria-label="Related cleaning services">
       <a href="/">ROBIGO home</a>
       ${(route.links ?? (route.path.startsWith("business/") ? [["/commercial-cleaning-winchester", "Commercial cleaning"]] : routes.filter(r => r.prices && r.path !== route.path).map(r => ["/"+r.path,r.h1]))).map(([href,label])=>`<a href="${escapeHtml(href)}">${escapeHtml(label)}</a>`).join(" ")}
@@ -254,4 +261,7 @@ for (const route of routes) {
   await writeFile(routeFile, html, "utf8");
 }
 
-console.log("Prerendered " + routes.length + " public SEO routes.");
+// The home page also exposes its real introductory copy and service links before JS loads.
+const homeContent = `<main data-seo-prerender="true"><h1>Professional Carpet &amp; Upholstery Cleaning in Winchester</h1><p>Rugs, mattresses, ovens and chemical-free hard-floor steam cleaning also available.</p><p>Speak to Robert or send pictures to Robert on WhatsApp for a free quotation.</p><p>No Call-Out Charge · Minimum Booking £50 · 7 Days a Week</p><nav aria-label="Cleaning services">${routes.filter(r => r.prices || r.path === "commercial-cleaning-winchester").map(r => `<a href="/${r.path}">${escapeHtml(r.h1)}</a>`).join(" ")}</nav><p><a href="tel:+447777449931">Call 07777 449931</a> · <a href="https://wa.me/447777449931?text=Hi%20ROBIGO%2C%20I%20would%20like%20a%20quotation.">Request a WhatsApp quote</a></p></main>`;
+await writeFile(new URL("index.html", distDir), baseHtml.replace('<div id="root"></div>', `<div id="root">${homeContent}</div>`), "utf8");
+console.log("Prerendered " + (routes.length + 1) + " public SEO routes.");

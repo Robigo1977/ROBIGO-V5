@@ -93,3 +93,8 @@
     text-align: center;
   }
 }
+@media (max-width: 768px) {
+  .serviceLinks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .25rem .75rem; }
+  .serviceLinks li { margin-bottom: .4rem; }
+  .serviceLinks a { display: inline-block; padding: .3rem 0; }
+}

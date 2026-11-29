@@ -1,4 +1,5 @@
 import SEO from "../seo/SEO";
+import serviceContent from "../seo/service-content.json";
 import { site } from "../config/site";
 import { pricing } from "../components/sections/Pricing/pricing.data";
 import styles from "./ServiceLandingPage.module.css";
@@ -132,7 +133,7 @@ const pages: Record<ServiceKey, ServicePageConfig> = {
 };
 
 export default function ServiceLandingPage({ serviceKey }: { serviceKey: ServiceKey }) {
-  const page = pages[serviceKey];
+  const page = { ...pages[serviceKey], ...serviceContent[serviceKey] };
   const servicePricing = pricing.find((item) => item.id === page.key);
 
   const serviceSchema = {
@@ -140,12 +141,7 @@ export default function ServiceLandingPage({ serviceKey }: { serviceKey: Service
     "@type": "Service",
     name: `${page.schemaName} in Winchester`,
     serviceType: page.schemaName,
-    provider: {
-      "@type": "ProfessionalService",
-      name: "ROBIGO",
-      url: "https://robigo.co.uk/",
-      telephone: "+447777449931",
-    },
+    provider: { "@id": "https://robigo.co.uk/#business" },
     areaServed: site.location.serviceAreas.map((name) => ({
       "@type": "Place",
       name,
@@ -211,7 +207,7 @@ export default function ServiceLandingPage({ serviceKey }: { serviceKey: Service
       {servicePricing && (
         <section className={styles.section} aria-labelledby={`${page.key}-prices`}>
           <div className={styles.sectionInner}>
-            <h2 id={`${page.key}-prices`}>{page.schemaName} prices</h2>
+            <h2 id={`${page.key}-prices`}>{page.schemaName} prices in Winchester</h2>
             <p className={styles.copy}>All residential bookings have a £50 minimum total charge. No call-out charge.</p>
             <div className={styles.prices}>
               {servicePricing.items.map((item) => (
@@ -229,7 +225,7 @@ export default function ServiceLandingPage({ serviceKey }: { serviceKey: Service
         <div className={styles.sectionInner}>
           <h2 id={`${page.key}-why`}>Simple professional cleaning, explained clearly</h2>
           <p className={styles.copy}>
-            You do not need to calculate square metres or work out a complicated rate. Choose the closest item below, and if you are unsure, send ROBIGO a photo on WhatsApp for a free quotation.
+            You do not need to calculate square metres or work out a complicated rate. Choose the closest item in the price list, and if you are unsure, send ROBIGO a photo on WhatsApp for a free quotation.
           </p>
           <div className={styles.grid}>
             {page.bullets.map((bullet) => (
@@ -267,6 +263,18 @@ export default function ServiceLandingPage({ serviceKey }: { serviceKey: Service
               <span key={area}>{area}</span>
             ))}
           </div>
+        </div>
+      </section>
+
+      <section className={styles.section} aria-labelledby={`${page.key}-faq`}>
+        <div className={styles.sectionInner}>
+          <h2 id={`${page.key}-faq`}>Frequently asked questions</h2>
+          {page.faq.map((item) => (
+            <details key={item.question} className={styles.faqItem}>
+              <summary>{item.question}</summary>
+              <p>{item.answer}</p>
+            </details>
+          ))}
         </div>
       </section>
 

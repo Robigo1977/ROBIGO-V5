@@ -1,0 +1,94 @@
+{
+  "carpet": {
+    "path": "carpet-cleaning-winchester",
+    "title": "Carpet Cleaning Winchester | Local Carpet Cleaners | ROBIGO",
+    "description": "Local carpet cleaners in Winchester. Bedrooms from £30, stairs £2 per step. £50 minimum booking, no call-out charge. Send photos for a free quote.",
+    "intro": "Looking for a local carpet cleaner in Winchester? ROBIGO deep cleans suitable carpets, stairs and living rooms using professional extraction equipment. Clear room prices and free quotes by WhatsApp.",
+    "faq": [
+      {
+        "question": "How much does carpet cleaning cost in Winchester?",
+        "answer": "A single room or small living room costs £30, a double room £40, a large living room £50 and stairs £2 per step. The minimum total booking is £50. No square-metre calculation or call-out charge within our regular service area."
+      }
+    ]
+  },
+  "oven": {
+    "path": "oven-cleaning-winchester",
+    "title": "Oven Cleaning Winchester | Single, Double & Range | ROBIGO",
+    "description": "Local oven cleaners in Winchester. Single oven £50, double £70, range £90. Hob add-on £20. No call-out charge. Free WhatsApp quotes.",
+    "intro": "Looking for a local oven or cooker cleaner in Winchester? ROBIGO cleans single, double and range ovens with clear fixed prices, and can clean hobs and microwaves as part of your booking.",
+    "faq": [
+      {
+        "question": "How much does oven cleaning cost in Winchester?",
+        "answer": "A single oven costs £50, a double oven £70 and a range oven £90. Hob cleaning is £20 when booked with oven cleaning; microwave cleaning is £20. The minimum total residential booking is £50."
+      },
+      {
+        "question": "What is included in an oven clean?",
+        "answer": "We clean accessible internal surfaces, racks and trays, subject to the condition and design of the appliance. Send a photo of your cooker so we can confirm the scope and price before the appointment."
+      }
+    ]
+  },
+  "upholstery": {
+    "path": "upholstery-cleaning-winchester",
+    "title": "Upholstery & Sofa Cleaning Winchester | ROBIGO",
+    "description": "Local upholstery and sofa cleaners in Winchester. Sofas from £40, armchairs £20, dining chairs £10. £50 minimum booking. Free WhatsApp quotes.",
+    "intro": "ROBIGO provides local sofa and upholstery cleaning in Winchester for suitable fabric sofas, corner sofas, armchairs and dining chairs. We inspect the fabric and use professional extraction to lift everyday dirt and refresh your furniture.",
+    "faq": [
+      {
+        "question": "How much does sofa cleaning cost in Winchester?",
+        "answer": "A two-seater sofa costs £40, three-seater £50, four-seater £60 and corner sofa £70. Armchairs cost £20 and dining chairs £10 each. The minimum total booking is £50."
+      },
+      {
+        "question": "Can you clean stains on fabric sofas?",
+        "answer": "We inspect the material and marks before choosing the cleaning method. Many everyday stains can be treated, but complete removal depends on the fabric, stain and previous treatments."
+      }
+    ]
+  },
+  "rug": {
+    "path": "rug-cleaning-winchester",
+    "title": "Rug Cleaning Winchester | Clear Size-Based Prices | ROBIGO",
+    "description": "Local rug cleaning in Winchester from £15 per rug. Clear size-based prices, £50 minimum booking. Specialist rugs quoted individually. Free quotes.",
+    "intro": "ROBIGO cleans suitable household rugs in Winchester with professional extraction and clear size-based prices. Send a photo and approximate rug dimensions for a free quotation; Persian and specialist rugs are quoted individually.",
+    "faq": [
+      {
+        "question": "How much does rug cleaning cost in Winchester?",
+        "answer": "Small rugs cost £15, medium £20, large £30 and extra-large £40. The minimum total booking is £50. Persian and specialist rugs are quoted individually."
+      },
+      {
+        "question": "Can you clean every type of rug?",
+        "answer": "The cleaning method depends on the rug's material, condition and construction. Send a photograph before booking so we can assess suitability."
+      }
+    ]
+  },
+  "mattress": {
+    "path": "mattress-cleaning-winchester",
+    "title": "Mattress Cleaning Winchester | Single to Super King | ROBIGO",
+    "description": "Local mattress cleaning in Winchester. Single £20, double £30, king £40, super king £50. £50 minimum booking. Free WhatsApp quotes.",
+    "intro": "ROBIGO offers professional mattress cleaning in Winchester for suitable single, double, king and super king mattresses. Combine mattress cleaning with carpets or upholstery for a convenient home visit.",
+    "faq": [
+      {
+        "question": "How much does mattress cleaning cost?",
+        "answer": "Single mattresses cost £20, double £30, king £40 and super king £50. The minimum total booking is £50; services can be combined."
+      },
+      {
+        "question": "When can I use my mattress again?",
+        "answer": "Allow the mattress to dry completely before use. Drying time depends on the fabric, moisture, temperature and ventilation; we provide after-care advice."
+      }
+    ]
+  },
+  "steam": {
+    "path": "steam-cleaning-winchester",
+    "title": "Hard Floor & Steam Cleaning Winchester | ROBIGO",
+    "description": "Professional chemical-free dry steam cleaning for suitable hard floors in Winchester. WC and shower cleaning available. £50 minimum booking.",
+    "intro": "ROBIGO uses professional Kärcher SG 4/4 dry steam equipment for suitable hard floors in Winchester. We check surface suitability before cleaning; WC and shower steam cleaning is also available.",
+    "faq": [
+      {
+        "question": "Which hard floors can be steam cleaned?",
+        "answer": "Suitability depends on the floor material, sealing and manufacturer guidance. We inspect the surface first and do not steam clean unsuitable materials."
+      },
+      {
+        "question": "What does hard-floor steam cleaning cost?",
+        "answer": "Room prices start at £30, with a £50 minimum total booking. Send photographs for a free quotation, including for WC and shower cleaning."
+      }
+    ]
+  }
+}
