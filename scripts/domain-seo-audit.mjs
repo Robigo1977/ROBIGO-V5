@@ -1,4 +1,5 @@
 // Read-only HTTP audit of the production website and its alternate domain.
+import { resolveNs } from 'node:dns/promises';
 const origin = 'https://robigo.co.uk';
 const alias = 'winchestercarpetcleaning.uk';
 const errors = [];
@@ -39,9 +40,11 @@ async function inspect(url,expected,permanent=false){
     return r;
   }catch(e){fail(url+': '+e.message);return null;}
 }
+try { const ns=(await resolveNs(alias)).sort(); console.log('NAMESERVERS '+JSON.stringify(ns)); check(ns.length===2 && ns.includes('clarissa.ns.cloudflare.com') && ns.includes('mitchell.ns.cloudflare.com'),'Cloudflare authoritative nameservers'); } catch(e) { fail('NS lookup: '+e.message); }
 for(const scheme of ['http','https']) for(const host of [alias,'www.'+alias]){
   await inspect(scheme+'://'+host+'/',origin+'/',true);
 }
+await inspect('https://'+alias+'/?utm_source=domain-audit',origin+'/?utm_source=domain-audit',true);
 await inspect('http://robigo.co.uk/',origin+'/',true);
 await inspect('https://www.robigo.co.uk/',origin+'/',true);
 await inspect('http://www.robigo.co.uk/',origin+'/',true);
@@ -69,7 +72,9 @@ if(robots){
   const bestLength=Math.max(0,...specific.flatMap(g=>g.agents.filter(a=>a!=='*'&&'googlebot'.startsWith(a)).map(a=>a.length)));
   const selected=bestLength?specific.filter(g=>g.agents.some(a=>a.length===bestLength&&'googlebot'.startsWith(a))):groups.filter(g=>g.agents.includes('*'));
   console.log('GOOGLEBOT_GROUPS '+JSON.stringify(selected));
-  const rootRules=selected.flatMap(g=>g.rules).filter(r=>r.value==='/'||r.value==='/
+  const rootRules=selected.flatMap(g=>g.rules).filter(r=>['/','/'+String.fromCharCode(36),'*'].includes(r.value));
+  const rootBlock=rootRules.some(r=>r.key==='disallow')&&!rootRules.some(r=>r.key==='allow');
+  check(!rootBlock,'robots.txt Googlebot root access (AI-specific groups ignored)');
 }
 const sitemap=await inspect(origin+'/sitemap.xml',origin+'/sitemap.xml');
 let urls=[origin+'/'];
