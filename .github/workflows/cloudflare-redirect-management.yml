@@ -1,51 +1,77 @@
-name: ROBIGO Cloudflare secure access check
+name: ROBIGO canonical www redirect
 on:
   push:
     branches: [agent/cloudflare-redirect-management]
     paths: ['.github/workflows/cloudflare-redirect-management.yml']
 permissions: {}
 jobs:
-  verify:
+  redirect:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 4
     steps:
-      - name: Validate credential and read redirect rules
+      - name: Create canonical redirect only if safe, then verify
         env:
           CF_TOKEN: ${{ secrets.CLOUDFLARE_REDIRECT_TOKEN }}
           CF_ZONE: fa8be2c2a72434a228ae63e524a8c6c9
         run: |
           python3 - <<'PY'
-          import os, json, urllib.request, urllib.error, re
+          import os,json,urllib.request,urllib.error,re,time
           raw=os.environ.get("CF_TOKEN","").strip()
           if re.fullmatch(r"[A-Za-z0-9_-]+",raw):
               token=raw
           else:
               candidates=set(re.findall(r"Authorization:\s*Bearer\s+([A-Za-z0-9_-]{20,200})",raw,re.I))
-              if len(candidates)!=1: raise SystemExit("Unable to isolate a unique authorization token")
+              if len(candidates)!=1: raise SystemExit("Cannot isolate token")
               token=candidates.pop()
-              print("Token isolated from copied verification command without executing it")
           print("::add-mask::"+token)
           base="https://api.cloudflare.com/client/v4"
-          def get(path):
-              req=urllib.request.Request(base+path,headers={"Authorization":"Bearer "+token,"Accept":"application/json"})
+          zone="/zones/"+os.environ["CF_ZONE"]
+          phase="http_request_dynamic_redirect"
+          entry=zone+"/rulesets/phases/"+phase+"/entrypoint"
+          def api(path,method="GET",payload=None):
+              req=urllib.request.Request(base+path,data=None if payload is None else json.dumps(payload).encode(),headers={"Authorization":"Bearer "+token,"Accept":"application/json","Content-Type":"application/json"},method=method)
               try:
                   with urllib.request.urlopen(req,timeout=20) as response:
                       return response.status,json.load(response)
               except urllib.error.HTTPError as error:
                   return error.code,json.load(error)
-          status,data=get("/user/tokens/verify")
-          print("VERIFY",status,data.get("success"),(data.get("result") or {}).get("status"))
-          if not data.get("success") or (data.get("result") or {}).get("status")!="active":
-              print("Error codes", [e.get("code") for e in data.get("errors",[])])
-              raise SystemExit(1)
-          status,data=get("/zones/"+os.environ["CF_ZONE"]+"/rulesets/phases/http_request_dynamic_redirect/entrypoint")
-          print("READ",status,data.get("success"),"error codes",[e.get("code") for e in data.get("errors",[])])
+          status,data=api("/user/tokens/verify")
+          if not data.get("success") or (data.get("result") or {}).get("status")!="active": raise SystemExit("Inactive token")
+          rule={"ref":"robigo_www_to_apex","description":"ROBIGO canonical www to apex (301, preserve path and query)","expression":'(http.host eq "www.robigo.co.uk")',"action":"redirect","action_parameters":{"from_value":{"status_code":301,"target_url":{"expression":'concat("https://robigo.co.uk", http.request.uri.path)'},"preserve_query_string":True}},"enabled":True}
+          status,data=api(entry)
           if status==404 and any(e.get("code")==10003 for e in data.get("errors",[])):
-              print("NO_ENTRYPOINT")
+              status,data=api(zone+"/rulesets","POST",{"name":"ROBIGO Single Redirects","kind":"zone","phase":phase,"rules":[rule]})
+              print("CREATE",status,data.get("success"),"codes",[e.get("code") for e in data.get("errors",[])])
+              if not data.get("success"): raise SystemExit("Creation failed")
           elif data.get("success"):
-              r=data["result"]
-              print("ENTRYPOINT",json.dumps({k:r.get(k) for k in ("id","name","kind","phase","version")}))
-              print("RULES",json.dumps([{k:x.get(k) for k in ("id","ref","description","expression","action","action_parameters","enabled")} for x in r.get("rules",[])]))
+              rules=data["result"].get("rules",[])
+              if not any(all(r.get(k)==v for k,v in rule.items() if k!="description") for r in rules):
+                  raise SystemExit("Existing entrypoint changed; no modification made")
+              print("RULE_ALREADY_PRESENT")
           else:
-              raise SystemExit(1)
+              raise SystemExit("Cannot inspect entrypoint; no modification made")
+          status,data=api(entry)
+          if not data.get("success"): raise SystemExit("Cannot confirm rule")
+          rules=data["result"].get("rules",[])
+          if not any(all(r.get(k)==v for k,v in rule.items() if k!="description") for r in rules):
+              raise SystemExit("Rule configuration not confirmed")
+          print("RULE_CONFIRMED",json.dumps([r.get("description") for r in rules]))
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,req,fp,code,msg,headers,newurl): return None
+          opener=urllib.request.build_opener(NoRedirect)
+          def probe(url):
+              req=urllib.request.Request(url,headers={"User-Agent":"ROBIGO-domain-audit/1.0","Cache-Control":"no-cache"})
+              try:
+                  with opener.open(req,timeout=12) as r: return r.status,r.headers.get("Location")
+              except urllib.error.HTTPError as e: return e.code,e.headers.get("Location")
+          targets=[("https://www.robigo.co.uk/","https://robigo.co.uk/"),("http://www.robigo.co.uk/","https://robigo.co.uk/"),("https://www.robigo.co.uk/carpet-cleaning-winchester?utm_source=domain-audit","https://robigo.co.uk/carpet-cleaning-winchester?utm_source=domain-audit")]
+          for attempt in range(5):
+              results=[(u,*probe(u),dest) for u,dest in targets]
+              for u,code,loc,dest in results: print("PROBE",u,code,loc)
+              if all(code==301 and loc==dest for u,code,loc,dest in results): break
+              time.sleep(5)
+          else: raise SystemExit("Redirect saved but HTTP verification incomplete")
+          code,_=probe("https://robigo.co.uk/")
+          print("APEX",code)
+          if code!=200: raise SystemExit("Main site HTTP check failed")
           PY
