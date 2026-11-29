@@ -1,0 +1,44 @@
+name: ROBIGO live SEO content verification
+on:
+  push:
+    branches: [agent/live-content-verification-nov29]
+    paths: ['.github/workflows/live-content-verification.yml']
+permissions: {}
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify public domain content and redirects
+        run: |
+          python3 - <<'PY'
+          import urllib.request, urllib.error, xml.etree.ElementTree as ET, re, html
+          base="https://robigo.co.uk"
+          def get(url):
+              with urllib.request.urlopen(urllib.request.Request(url,headers={"User-Agent":"ROBIGO-live-audit/1.0","Cache-Control":"no-cache"}),timeout=20) as r:
+                  return r.status,r.url,r.read().decode()
+          _,_,sitemap=get(base+"/sitemap.xml")
+          urls=[x.text for x in ET.fromstring(sitemap).findall(".//{*}loc")]
+          assert len(urls)==13
+          for url in urls:
+              status,final,body=get(url)
+              assert status==200 and final==url, (url,status,final)
+              assert re.search(r'<link[^>]*rel="canonical"[^>]*href="'+re.escape(url)+'"',body),url
+              assert 'data-seo-prerender="true"' in body,url
+              print("PASS",url)
+          for path,markers in {
+              "/":["Professional Carpet & Upholstery Cleaning in Winchester","/oven-cleaning-winchester"],
+              "/carpet-cleaning-winchester":["Local Carpet Cleaners","The minimum total booking is £50","£2 per step"],
+              "/oven-cleaning-winchester":["Single, Double & Range","range oven £90"],
+              "/upholstery-cleaning-winchester":["Upholstery & Sofa Cleaning Winchester","three-seater £50"],
+              "/commercial-cleaning-winchester":["Commercial Carpet & Floor Cleaning Winchester"]
+          }.items():
+              _,_,body=get(base+path)
+              body=html.unescape(body)
+              assert all(m in body for m in markers),(path,[m for m in markers if m not in body])
+              print("NEW_CONTENT",path)
+          for url in ["http://winchestercarpetcleaning.uk/","https://winchestercarpetcleaning.uk/","https://www.winchestercarpetcleaning.uk/","http://www.winchestercarpetcleaning.uk/","https://www.robigo.co.uk/"]:
+              status,final,_=get(url)
+              assert status==200 and final==base+"/",(url,status,final)
+              print("REDIRECT_OK",url)
+          PY
