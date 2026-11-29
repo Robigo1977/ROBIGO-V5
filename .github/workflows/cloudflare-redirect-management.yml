@@ -1,0 +1,40 @@
+name: ROBIGO Cloudflare redirect inspection
+on:
+  push:
+    branches: [agent/cloudflare-redirect-management]
+    paths: ['.github/workflows/cloudflare-redirect-management.yml']
+permissions: {}
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Inspect existing Single Redirect rules without changes
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_REDIRECT_TOKEN }}
+          CF_ZONE: fa8be2c2a72434a228ae63e524a8c6c9
+        run: |
+          python3 - <<'PY'
+          import os, json, urllib.request, urllib.error
+          token=os.environ.get("CF_TOKEN")
+          if not token:
+              raise SystemExit("Missing repository secret")
+          url="https://api.cloudflare.com/client/v4/zones/"+os.environ["CF_ZONE"]+"/rulesets/phases/http_request_dynamic_redirect/entrypoint"
+          req=urllib.request.Request(url,headers={"Authorization":"Bearer "+token,"Accept":"application/json"})
+          try:
+              with urllib.request.urlopen(req,timeout=20) as response:
+                  data=json.load(response)
+                  print("HTTP",response.status)
+          except urllib.error.HTTPError as error:
+              data=json.load(error)
+              print("HTTP",error.code,"errors",json.dumps(data.get("errors",[])))
+              if error.code==404 and any(e.get("code")==10003 for e in data.get("errors",[])):
+                  print("NO_ENTRYPOINT")
+                  raise SystemExit(0)
+              raise SystemExit(1)
+          if not data.get("success"):
+              raise SystemExit("Cloudflare request not successful")
+          r=data["result"]
+          print("ENTRYPOINT",json.dumps({k:r.get(k) for k in ("id","name","kind","phase","version")}))
+          print("RULES",json.dumps([{k:x.get(k) for k in ("id","ref","description","expression","action","action_parameters","enabled")} for x in r.get("rules",[])]))
+          PY
