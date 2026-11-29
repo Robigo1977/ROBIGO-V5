@@ -43,7 +43,7 @@ const pages: Record<ServiceKey, ServicePageConfig> = {
   },
   upholstery: {
     key: "upholstery",
-    title: "Upholstery Cleaning Winchester | ROBIGO",
+    title: "Sofa & Upholstery Cleaning Winchester | ROBIGO",
     h1: "Sofa & Upholstery Cleaning in Winchester",
     description:
       "Professional sofa and upholstery cleaning in Winchester. Dining chairs from £10, armchairs £20, sofas from £40. £50 minimum booking and no call-out charge.",
@@ -87,7 +87,7 @@ const pages: Record<ServiceKey, ServicePageConfig> = {
   },
   steam: {
     key: "steam",
-    title: "Chemical-Free Steam Cleaning Winchester | ROBIGO",
+    title: "Hard Floor & Steam Cleaning Winchester | ROBIGO",
     h1: "Chemical-Free Hard Floor Steam Cleaning in Winchester",
     description:
       "High-temperature chemical-free steam cleaning for suitable hard floors in Winchester. Simple room prices, £50 minimum booking and no call-out charge.",

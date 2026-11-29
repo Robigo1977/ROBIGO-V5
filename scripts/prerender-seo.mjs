@@ -26,10 +26,10 @@ const routes = [
     intro:
       "Deep carpet cleaning with professional extraction equipment, simple room prices and a local Winchester service.",
     prices: [
-      ["Single Room", "£20"],
-      ["Double Room", "£30"],
-      ["Small Living Room", "£20"],
-      ["Large Living Room", "£40"],
+      ["Single Room", "£30"],
+      ["Double Room", "£40"],
+      ["Small Living Room", "£30"],
+      ["Large Living Room", "£50"],
       ["Stairs", "£2 / step"],
     ],
   },
@@ -43,14 +43,14 @@ const routes = [
       "Careful professional cleaning for suitable household rugs with clear size-based prices.",
     prices: [
       ["Small Rug (up to 1.5 m × 1 m)", "£15"],
-      ["Medium Rug (up to 2 m × 1.5 m)", "£25"],
+      ["Medium Rug (up to 2 m × 1.5 m)", "£20"],
       ["Large Rug (up to 3 m × 2 m)", "£30"],
       ["Extra Large Rug (over 3 m × 2 m)", "£40"],
     ],
   },
   {
     path: "upholstery-cleaning-winchester",
-    title: "Upholstery Cleaning Winchester | ROBIGO",
+    title: "Sofa & Upholstery Cleaning Winchester | ROBIGO",
     description:
       "Professional sofa and upholstery cleaning in Winchester. Dining chairs from £10, armchairs £20, sofas from £40. £50 minimum booking and no call-out charge.",
     h1: "Sofa & Upholstery Cleaning in Winchester",
@@ -82,17 +82,17 @@ const routes = [
   },
   {
     path: "steam-cleaning-winchester",
-    title: "Chemical-Free Steam Cleaning Winchester | ROBIGO",
+    title: "Hard Floor & Steam Cleaning Winchester | ROBIGO",
     description:
       "High-temperature chemical-free steam cleaning for suitable hard floors in Winchester. Simple room prices, £50 minimum booking and no call-out charge.",
     h1: "Chemical-Free Hard Floor Steam Cleaning in Winchester",
     intro:
       "Professional Kärcher SG 4/4 high-temperature dry steam cleaning for suitable hard-floor surfaces.",
     prices: [
-      ["Small Living Room", "£20"],
-      ["Large Living Room", "£40"],
-      ["Single Room", "£20"],
-      ["Double Room", "£30"],
+      ["Small Living Room", "£30"],
+      ["Large Living Room", "£50"],
+      ["Single Room", "£30"],
+      ["Double Room", "£40"],
     ],
   },
   {
@@ -106,7 +106,7 @@ const routes = [
     prices: [
       ["Single Oven", "£50"],
       ["Double Oven", "£70"],
-      ["Range Cooker", "£90"],
+      ["Range Oven", "£90"],
       ["Hob (with oven cleaning only)", "£20"],
       ["Microwave", "£20"],
     ],
