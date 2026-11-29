@@ -95,26 +95,3 @@ for(const url of urls){
 }
 console.log(JSON.stringify({failures:errors,notes,checkedSitemapUrls:urls.length},null,2));
 if(errors.length) process.exitCode=1;
-||r.value==='*');
-  const rootBlock=rootRules.some(r=>r.key==='disallow')&&!rootRules.some(r=>r.key==='allow');
-  check(!rootBlock,'robots.txt Googlebot root access (AI-specific groups ignored)');
-}
-const sitemap=await inspect(origin+'/sitemap.xml',origin+'/sitemap.xml');
-let urls=[origin+'/'];
-if(sitemap){
-  const found=[...sitemap.body.matchAll(/<loc>\s*([^<]+)\s*<\/loc>/gi)].map(x=>x[1].trim());
-  check(found.length>0,'Sitemap contains URLs');
-  check(found.every(u=>u.startsWith(origin+'/')),'All sitemap URLs use canonical HTTPS domain');
-  check(new Set(found).size===found.length,'No duplicate sitemap URLs');
-  urls=[...new Set([...urls,...found.filter(u=>u.startsWith(origin+'/'))])];
-}
-for(const url of urls){
-  const r=await inspect(url,url);
-  if(!r) continue;
-  const canonical=canonicals(r.body);
-  check(canonical.length===1 && canonical[0]===url,url+' single self-canonical (actual '+JSON.stringify(canonical)+')');
-  check(!/noindex/i.test(robotsMeta(r.body)+' '+(r.headers.get('x-robots-tag')??'')),url+' no noindex directive');
-  check(/<title>\s*[^<]+<\/title>/i.test(r.body),url+' HTML title');
-}
-console.log(JSON.stringify({failures:errors,notes,checkedSitemapUrls:urls.length},null,2));
-if(errors.length) process.exitCode=1;
