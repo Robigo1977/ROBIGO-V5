@@ -32,8 +32,10 @@ try {
   await page.getByRole("button",{name:"Send reset email"}).click();
   await page.getByText("Password reset email requested.",{exact:false}).waitFor();
   assert.equal(recoveryRequests,1);
+  await page.goto("about:blank");
   await page.goto(base+"#type=recovery&access_token=invalid-test-link");
   await page.getByText("This reset link is invalid or expired.",{exact:false}).waitFor();
+  await page.goto("about:blank");
   await page.goto(base+"#type=recovery&access_token=mock-recovery-token");
   await page.getByRole("heading",{name:"Set a new password"}).waitFor();
   await page.locator('input[name="password"]').fill("Mock-only-password-29");
