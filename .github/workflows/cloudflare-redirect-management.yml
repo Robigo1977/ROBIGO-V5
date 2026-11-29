@@ -1,4 +1,4 @@
-name: ROBIGO Cloudflare fresh token verification
+name: ROBIGO Cloudflare secure access check
 on:
   push:
     branches: [agent/cloudflare-redirect-management]
@@ -9,25 +9,43 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
-      - name: Verify current secret without revealing its contents
+      - name: Validate credential and read redirect rules
         env:
           CF_TOKEN: ${{ secrets.CLOUDFLARE_REDIRECT_TOKEN }}
+          CF_ZONE: fa8be2c2a72434a228ae63e524a8c6c9
         run: |
           python3 - <<'PY'
           import os, json, urllib.request, urllib.error, re
-          raw=os.environ.get("CF_TOKEN","")
-          if not raw: raise SystemExit("MISSING_SECRET")
-          token=raw.strip()
-          print("FORMAT",json.dumps({"outer_whitespace":raw!=token,"internal_whitespace":bool(re.search(r"\s",token)),"multiline":len(raw.splitlines())>1,"contains_bearer":bool(re.search(r"\bBearer\s",token,re.I)),"contains_curl":bool(re.search(r"\bcurl\b",token,re.I)),"contains_url":"://" in token,"contains_ellipsis":"..." in token or "…" in token,"starts_expected_prefix":token.startswith("cfut"),"ascii":token.isascii(),"plain_token":bool(re.fullmatch(r"[A-Za-z0-9_.~-]+",token))}))
-          if not re.fullmatch(r"[A-Za-z0-9_.~-]+",token): raise SystemExit("INVALID_TOKEN_FORMAT")
-          req=urllib.request.Request("https://api.cloudflare.com/client/v4/user/tokens/verify",headers={"Authorization":"Bearer "+token,"Accept":"application/json"})
-          try:
-              with urllib.request.urlopen(req,timeout=20) as response:
-                  data=json.load(response)
-                  print("VERIFY_HTTP",response.status,"success",data.get("success"),"status",data.get("result",{}).get("status"))
-          except urllib.error.HTTPError as error:
-              data=json.load(error)
-              print("VERIFY_HTTP",error.code,"error codes",[e.get("code") for e in data.get("errors",[])])
+          raw=os.environ.get("CF_TOKEN","").strip()
+          if re.fullmatch(r"[A-Za-z0-9_-]+",raw):
+              token=raw
+          else:
+              candidates=set(re.findall(r"Authorization:\s*Bearer\s+([A-Za-z0-9_-]{20,200})",raw,re.I))
+              if len(candidates)!=1: raise SystemExit("Unable to isolate a unique authorization token")
+              token=candidates.pop()
+              print("Token isolated from copied verification command without executing it")
+          print("::add-mask::"+token)
+          base="https://api.cloudflare.com/client/v4"
+          def get(path):
+              req=urllib.request.Request(base+path,headers={"Authorization":"Bearer "+token,"Accept":"application/json"})
+              try:
+                  with urllib.request.urlopen(req,timeout=20) as response:
+                      return response.status,json.load(response)
+              except urllib.error.HTTPError as error:
+                  return error.code,json.load(error)
+          status,data=get("/user/tokens/verify")
+          print("VERIFY",status,data.get("success"),(data.get("result") or {}).get("status"))
+          if not data.get("success") or (data.get("result") or {}).get("status")!="active":
+              print("Error codes", [e.get("code") for e in data.get("errors",[])])
               raise SystemExit(1)
-          if not data.get("success") or data.get("result",{}).get("status")!="active": raise SystemExit("TOKEN_NOT_ACTIVE")
+          status,data=get("/zones/"+os.environ["CF_ZONE"]+"/rulesets/phases/http_request_dynamic_redirect/entrypoint")
+          print("READ",status,data.get("success"),"error codes",[e.get("code") for e in data.get("errors",[])])
+          if status==404 and any(e.get("code")==10003 for e in data.get("errors",[])):
+              print("NO_ENTRYPOINT")
+          elif data.get("success"):
+              r=data["result"]
+              print("ENTRYPOINT",json.dumps({k:r.get(k) for k in ("id","name","kind","phase","version")}))
+              print("RULES",json.dumps([{k:x.get(k) for k in ("id","ref","description","expression","action","action_parameters","enabled")} for x in r.get("rules",[])]))
+          else:
+              raise SystemExit(1)
           PY
