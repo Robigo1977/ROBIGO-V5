@@ -247,3 +247,7 @@
     width: 100%;
   }
 }
+
+.loginCard .showPassword { display: flex; align-items: center; gap: .5rem; font-weight: 500; }
+.loginCard .showPassword input { width: auto; margin: 0; }
+.loginCard button:disabled { opacity: .6; cursor: wait; }

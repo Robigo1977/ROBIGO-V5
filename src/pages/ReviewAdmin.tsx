@@ -3,7 +3,10 @@ import { Check, LogOut, ShieldCheck, Star, Trash2 } from "lucide-react";
 
 import {
   approveReviewById,
-  createAdminAccount,
+  requestAdminPasswordReset,
+  readAdminRecoveryLink,
+  verifyAdminRecovery,
+  updateAdminPassword,
   deleteReviewById,
   fetchPendingReviews,
   getStoredAdminSession,
@@ -22,14 +25,37 @@ interface PendingReview extends Review {
 }
 
 export default function ReviewAdmin() {
-  const [initialSession] = useState<AdminSession | null>(() => getStoredAdminSession());
+  const [recoveryLink] = useState(readAdminRecoveryLink);
+  const [initialSession] = useState<AdminSession | null>(() => recoveryLink ? null : getStoredAdminSession());
   const [session, setSession] = useState<AdminSession | null>(initialSession);
   const [reviews, setReviews] = useState<PendingReview[]>([]);
   const [loading, setLoading] = useState(
     () => initialSession?.email.toLowerCase() === ADMIN_EMAIL,
   );
-  const [authMode, setAuthMode] = useState<"login" | "create">("login");
-  const [notice, setNotice] = useState("");
+  const [authMode, setAuthMode] = useState<"login" | "reset" | "recover">(recoveryLink?.token ? "recover" : "login");
+  const [notice, setNotice] = useState(recoveryLink?.error ?? "");
+  const [recoveryToken, setRecoveryToken] = useState(recoveryLink?.token ?? "");
+  const [recoveryReady, setRecoveryReady] = useState(false);
+  const [authBusy, setAuthBusy] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+
+  useEffect(() => {
+    if (!recoveryLink) return;
+    signOutAdmin();
+    // Remove the one-time link credentials from the address bar without navigating.
+    window.history.replaceState(window.history.state, "", window.location.pathname);
+    if (!recoveryLink.token) return;
+    let active = true;
+    verifyAdminRecovery(recoveryLink.token, ADMIN_EMAIL)
+      .then(() => { if (active) setRecoveryReady(true); })
+      .catch((error: unknown) => {
+        if (!active) return;
+        setRecoveryToken("");
+        setAuthMode("login");
+        setNotice(error instanceof Error ? error.message : "Request a new password reset email.");
+      });
+    return () => { active = false; };
+  }, [recoveryLink]);
   const [busyId, setBusyId] = useState<string | null>(null);
 
   async function loadReviews(token: string) {
@@ -90,33 +116,38 @@ export default function ReviewAdmin() {
 
   async function handleAuth(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (authBusy) return;
     setNotice("");
-
-    const form = new FormData(event.currentTarget);
+    setAuthBusy(true);
+    const formElement = event.currentTarget;
+    const form = new FormData(formElement);
     const password = String(form.get("password") ?? "");
 
-    if (authMode === "create") {
-      try {
-        await createAdminAccount(ADMIN_EMAIL, password);
-        setNotice(
-          "Admin account created. Check the ROBIGO email inbox to confirm the account, then sign in."
-        );
-      } catch (error) {
-        setNotice(error instanceof Error ? error.message : "The admin account could not be created.");
-      }
-      return;
-    }
-
     try {
+      if (authMode === "reset") {
+        await requestAdminPasswordReset(ADMIN_EMAIL);
+        setNotice("Password reset email requested. Open the newest email in the ROBIGO Gmail inbox and follow its link. Check Spam if necessary.");
+        return;
+      }
+      if (authMode === "recover") {
+        if (!recoveryReady || !recoveryToken) throw new Error("Request a new password reset email.");
+        if (password !== String(form.get("confirmPassword") ?? "")) throw new Error("The passwords do not match.");
+        await updateAdminPassword(recoveryToken, password);
+        setRecoveryToken("");
+        setRecoveryReady(false);
+        setAuthMode("login");
+        setShowPassword(false);
+        formElement.reset();
+        setNotice("Password updated. Sign in with your new password.");
+        return;
+      }
       const nextSession = await signInAdmin(ADMIN_EMAIL, password);
       setSession(nextSession);
       await loadReviews(nextSession.accessToken);
     } catch (error) {
-      setNotice(
-        error instanceof Error
-          ? error.message
-          : "Incorrect password or the admin account has not been confirmed yet."
-      );
+      setNotice(error instanceof Error ? error.message : "The request could not be completed. Please try again.");
+    } finally {
+      setAuthBusy(false);
     }
   }
 
@@ -173,45 +204,60 @@ export default function ReviewAdmin() {
             <ShieldCheck size={28} aria-hidden="true" />
           </span>
           <p className={styles.eyebrow}>ROBIGO private area</p>
-          <h1>Review approval</h1>
+          <h1>{authMode === "recover" ? "Set a new password" : authMode === "reset" ? "Reset your password" : "Review approval"}</h1>
           <p className={styles.intro}>
-            Sign in to approve or reject customer reviews before they appear
-            on the website.
+            {authMode === "recover" ? "Choose a new password for the ROBIGO admin account." : authMode === "reset" ? "We will send a secure password reset link to the ROBIGO email address." : "Sign in to approve or reject customer reviews before they appear on the website."}
           </p>
 
-          <form onSubmit={handleAuth}>
+          <form onSubmit={handleAuth} key={authMode}>
             <label>
               Admin email
-              <input value={ADMIN_EMAIL} readOnly />
+              <input name="email" type="email" autoComplete="username" value={ADMIN_EMAIL} readOnly />
             </label>
 
-            <label>
-              Password
-              <input
-                name="password"
-                type="password"
-                autoComplete={authMode === "login" ? "current-password" : "new-password"}
-                minLength={8}
-                required
-              />
-            </label>
+            {authMode !== "reset" && (
+              <>
+                <label>
+                  {authMode === "recover" ? "New password" : "Password"}
+                  <input
+                    name="password"
+                    type={showPassword ? "text" : "password"}
+                    autoComplete={authMode === "recover" ? "new-password" : "current-password"}
+                    minLength={authMode === "recover" ? 8 : undefined}
+                    required
+                  />
+                </label>
+                {authMode === "recover" && (
+                  <label>
+                    Confirm new password
+                    <input name="confirmPassword" type={showPassword ? "text" : "password"} autoComplete="new-password" minLength={8} required />
+                  </label>
+                )}
+                <label className={styles.showPassword}>
+                  <input type="checkbox" checked={showPassword} onChange={(event) => setShowPassword(event.target.checked)} />
+                  Show password
+                </label>
+              </>
+            )}
 
-            <button type="submit">
-              {authMode === "login" ? "Sign in" : "Create admin account"}
+            <button type="submit" disabled={authBusy || (authMode === "recover" && !recoveryReady)}>
+              {authBusy ? "Please wait..." : authMode === "recover" ? (recoveryReady ? "Save new password" : "Checking reset link...") : authMode === "reset" ? "Send reset email" : "Sign in"}
             </button>
           </form>
 
           <button
             className={styles.modeButton}
             type="button"
+            disabled={authBusy}
             onClick={() => {
               setNotice("");
-              setAuthMode(authMode === "login" ? "create" : "login");
+              setRecoveryToken("");
+              setRecoveryReady(false);
+              setShowPassword(false);
+              setAuthMode(authMode === "login" ? "reset" : "login");
             }}
           >
-            {authMode === "login"
-              ? "First visit? Create the admin account"
-              : "Already registered? Sign in"}
+            {authMode === "login" ? "Forgot your password?" : "Back to sign in"}
           </button>
 
           {notice && <p className={styles.notice} role="status">{notice}</p>}

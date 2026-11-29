@@ -120,16 +120,53 @@ export async function signInAdmin(email: string, password: string) {
   return session;
 }
 
-export async function createAdminAccount(email: string, password: string) {
-  const response = await fetch(`${supabaseUrl}/auth/v1/signup`, {
-    method: "POST",
-    headers: requestHeaders(),
-    body: JSON.stringify({ email, password }),
-  });
+const recoveryRedirect = "https://robigo.co.uk/review-admin";
 
-  if (!response.ok) {
-    throw new Error(await parseError(response));
+export async function requestAdminPasswordReset(email: string) {
+  const response = await fetch(
+    `${supabaseUrl}/auth/v1/recover?redirect_to=${encodeURIComponent(recoveryRedirect)}`,
+    {
+      method: "POST",
+      headers: { apikey: publishableKey, "Content-Type": "application/json" },
+      body: JSON.stringify({ email }),
+    },
+  );
+  if (!response.ok) throw new Error(await parseError(response));
+}
+
+export function readAdminRecoveryLink(): { token: string; error: string } | null {
+  const params = new URLSearchParams(window.location.hash.slice(1));
+  const query = new URLSearchParams(window.location.search);
+  if (params.has("error") || query.has("error")) {
+    return { token: "", error: "This email link is invalid or expired. Request a new password reset email." };
   }
+  if (params.get("type") !== "recovery") return null;
+  const token = params.get("access_token") ?? "";
+  return {
+    token,
+    error: token ? "" : "This email link is invalid or expired. Request a new password reset email.",
+  };
+}
+
+export async function verifyAdminRecovery(token: string, expectedEmail: string) {
+  const response = await fetch(`${supabaseUrl}/auth/v1/user`, {
+    headers: requestHeaders(token),
+    cache: "no-store",
+  });
+  if (!response.ok) throw new Error("This reset link is invalid or expired. Request a new email.");
+  const user = await response.json() as { email?: string };
+  if (user.email?.toLowerCase() !== expectedEmail.toLowerCase()) {
+    throw new Error("This link is not for the ROBIGO admin account.");
+  }
+}
+
+export async function updateAdminPassword(token: string, password: string) {
+  const response = await fetch(`${supabaseUrl}/auth/v1/user`, {
+    method: "PUT",
+    headers: requestHeaders(token),
+    body: JSON.stringify({ password }),
+  });
+  if (!response.ok) throw new Error(await parseError(response));
 }
 
 export function signOutAdmin() {
