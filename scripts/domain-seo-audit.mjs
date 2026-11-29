@@ -48,7 +48,51 @@ await inspect('http://www.robigo.co.uk/',origin+'/',true);
 const robots=await inspect(origin+'/robots.txt',origin+'/robots.txt');
 if(robots){
   check(/^Sitemap:\s*https:\/\/robigo\.co\.uk\/sitemap\.xml\s*$/im.test(robots.body),'robots.txt declares canonical sitemap');
-  check(!/^Disallow:\s*\/\s*$/im.test(robots.body),'robots.txt does not globally block crawling');
+  // Parse agent groups rather than interpreting AI-specific restrictions as a Googlebot block.
+  console.log('ROBOTS_TEXT\n'+robots.body);
+  const groups=[];
+  let group={agents:[],rules:[]};
+  for (const raw of robots.body.split(/\r?\n/)) {
+    const line=raw.split('#')[0].trim();
+    const m=line.match(/^([^:]+):\s*(.*)$/);
+    if (!m) continue;
+    const key=m[1].trim().toLowerCase(), value=m[2].trim();
+    if (key==='user-agent') {
+      if (group.rules.length) {groups.push(group);group={agents:[],rules:[]};}
+      group.agents.push(value.toLowerCase());
+    } else if (group.agents.length && (key==='allow'||key==='disallow')) {
+      group.rules.push({key,value});
+    }
+  }
+  if(group.agents.length) groups.push(group);
+  const specific=groups.filter(g=>g.agents.some(a=>a!=='*'&&'googlebot'.startsWith(a)));
+  const bestLength=Math.max(0,...specific.flatMap(g=>g.agents.filter(a=>a!=='*'&&'googlebot'.startsWith(a)).map(a=>a.length)));
+  const selected=bestLength?specific.filter(g=>g.agents.some(a=>a.length===bestLength&&'googlebot'.startsWith(a))):groups.filter(g=>g.agents.includes('*'));
+  console.log('GOOGLEBOT_GROUPS '+JSON.stringify(selected));
+  const rootRules=selected.flatMap(g=>g.rules).filter(r=>r.value==='/'||r.value==='/
+}
+const sitemap=await inspect(origin+'/sitemap.xml',origin+'/sitemap.xml');
+let urls=[origin+'/'];
+if(sitemap){
+  const found=[...sitemap.body.matchAll(/<loc>\s*([^<]+)\s*<\/loc>/gi)].map(x=>x[1].trim());
+  check(found.length>0,'Sitemap contains URLs');
+  check(found.every(u=>u.startsWith(origin+'/')),'All sitemap URLs use canonical HTTPS domain');
+  check(new Set(found).size===found.length,'No duplicate sitemap URLs');
+  urls=[...new Set([...urls,...found.filter(u=>u.startsWith(origin+'/'))])];
+}
+for(const url of urls){
+  const r=await inspect(url,url);
+  if(!r) continue;
+  const canonical=canonicals(r.body);
+  check(canonical.length===1 && canonical[0]===url,url+' single self-canonical (actual '+JSON.stringify(canonical)+')');
+  check(!/noindex/i.test(robotsMeta(r.body)+' '+(r.headers.get('x-robots-tag')??'')),url+' no noindex directive');
+  check(/<title>\s*[^<]+<\/title>/i.test(r.body),url+' HTML title');
+}
+console.log(JSON.stringify({failures:errors,notes,checkedSitemapUrls:urls.length},null,2));
+if(errors.length) process.exitCode=1;
+||r.value==='*');
+  const rootBlock=rootRules.some(r=>r.key==='disallow')&&!rootRules.some(r=>r.key==='allow');
+  check(!rootBlock,'robots.txt Googlebot root access (AI-specific groups ignored)');
 }
 const sitemap=await inspect(origin+'/sitemap.xml',origin+'/sitemap.xml');
 let urls=[origin+'/'];
