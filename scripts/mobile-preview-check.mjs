@@ -19,6 +19,13 @@ try {
     try {
       await page.goto(url, { waitUntil: 'domcontentloaded' });
       await page.locator('#services').waitFor();
+      await page.goto(url+'/carpet-cleaning-winchester?utm_source=chatgpt.com', {waitUntil:'domcontentloaded'});
+      await page.waitForURL(url+'/?utm_source=chatgpt.com');
+      await page.locator('#services').waitFor();
+      await page.goto(url+'/#carpet-details',{waitUntil:'domcontentloaded'});
+      await page.locator('#carpet-details[open]').waitFor();
+      await page.goto(url,{waitUntil:'domcontentloaded'});
+      await page.locator('#services').waitFor();
       await page.evaluate(()=>document.fonts.ready);
       await page.getByText('Loading customer reviews...').waitFor({state:'hidden'});
       const before = await page.evaluate(()=>({height:document.documentElement.scrollHeight,width:document.documentElement.scrollWidth,viewport:innerWidth}));

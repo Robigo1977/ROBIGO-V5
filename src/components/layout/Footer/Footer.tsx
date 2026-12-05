@@ -5,7 +5,7 @@ import { site } from "../../../config/site";
 import styles from "./Footer.module.css";
 
 const services = [
-  ["Carpet Cleaning", "/carpet-cleaning-winchester"],
+  ["Carpet Cleaning", "/#carpet-details"],
   ["Upholstery & Sofa Cleaning", "/upholstery-cleaning-winchester"],
   ["Oven Cleaning", "/oven-cleaning-winchester"],
   ["Rug Cleaning", "/rug-cleaning-winchester"],

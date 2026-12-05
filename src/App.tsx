@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Route, Routes, useLocation } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 
 import Navbar from "./components/layout/Navbar";
 import Footer from "./components/layout/Footer";
@@ -14,7 +14,6 @@ import Reviews from "./components/sections/Reviews";
 import ExploreMore from "./components/sections/ExploreMore/ExploreMore";
 import SEO from "./seo/SEO";
 
-import CarpetCleaningWinchester from "./pages/CarpetCleaningWinchester";
 import ServiceLandingPage from "./pages/ServiceLandingPage";
 import MoreInformation from "./pages/MoreInformation";
 import CommercialCleaningWinchester from "./pages/CommercialCleaningWinchester";
@@ -78,7 +77,8 @@ function App() {
 
       <Routes>
         <Route path="/" element={<HomePage />} />
-        <Route path="/carpet-cleaning-winchester" element={<CarpetCleaningWinchester />} />
+        <Route path="/carpet-cleaning-winchester" element={<Navigate to={{ pathname: "/", search: window.location.search }} replace />} />
+        <Route path="/carpet-cleaning-winchester.html" element={<Navigate to={{ pathname: "/", search: window.location.search }} replace />} />
         <Route path="/rug-cleaning-winchester" element={<ServiceLandingPage serviceKey="rug" />} />
         <Route path="/upholstery-cleaning-winchester" element={<ServiceLandingPage serviceKey="upholstery" />} />
         <Route path="/mattress-cleaning-winchester" element={<ServiceLandingPage serviceKey="mattress" />} />

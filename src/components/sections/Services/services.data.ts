@@ -30,7 +30,7 @@ export const services: readonly ServiceItem[] = [
     title: "Carpet Cleaning",
     description: "Deep carpet cleaning for cleaner, fresher rooms.",
     image: carpetImage,
-    href: "/carpet-cleaning-winchester",
+    href: "/#carpet-details",
   },
   {
     id: "rug",

@@ -3,7 +3,9 @@
 /dry-steam/ /steam-cleaning-winchester 301
 /business /commercial-cleaning-winchester 301
 /business/ /commercial-cleaning-winchester 301
-/carpet-cleaning-winchester/ /carpet-cleaning-winchester 301
+/carpet-cleaning-winchester / 301
+/carpet-cleaning-winchester/ / 301
+/carpet-cleaning-winchester.html / 301
 /rug-cleaning-winchester/ /rug-cleaning-winchester 301
 /upholstery-cleaning-winchester/ /upholstery-cleaning-winchester 301
 /mattress-cleaning-winchester/ /mattress-cleaning-winchester 301

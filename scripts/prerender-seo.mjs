@@ -187,6 +187,9 @@ for (const route of routes) {
   if (shared) Object.assign(route, shared);
 }
 
+const carpet = routes.find(route => route.path === "carpet-cleaning-winchester");
+const indexableRoutes = routes.filter(route => route.path !== carpet.path);
+
 function escapeHtml(value) {
   return value
     .replaceAll("&", "&amp;")
@@ -215,7 +218,7 @@ function staticContent(route) {
     ${route.faq ? `<section><h2>Frequently asked questions</h2>${route.faq.map(item => `<details><summary>${escapeHtml(item.question)}</summary><p>${escapeHtml(item.answer)}</p></details>`).join("")}</section>` : ""}
     <nav aria-label="Related cleaning services">
       <a href="/">ROBIGO home</a>
-      ${(route.links ?? (route.path.startsWith("business/") ? [["/commercial-cleaning-winchester", "Commercial cleaning"]] : routes.filter(r => r.prices && r.path !== route.path).map(r => ["/"+r.path,r.h1]))).map(([href,label])=>`<a href="${escapeHtml(href)}">${escapeHtml(label)}</a>`).join(" ")}
+      ${(route.links ?? (route.path.startsWith("business/") ? [["/commercial-cleaning-winchester", "Commercial cleaning"]] : routes.filter(r => r.prices && r.path !== route.path).map(r => [r.path === carpet.path ? "/#carpet-details" : "/"+r.path,r.h1]))).map(([href,label])=>`<a href="${escapeHtml(href)}">${escapeHtml(label)}</a>`).join(" ")}
     </nav>
     <p><a href="tel:+447777449931">Call 07777 449931</a> · <a href="https://wa.me/447777449931?text=Hi%20ROBIGO%2C%20I%20would%20like%20a%20quotation.">Request a WhatsApp quote</a></p>
     <section>
@@ -225,7 +228,7 @@ function staticContent(route) {
   </main>`;
 }
 
-for (const route of routes) {
+for (const route of indexableRoutes) {
   const canonical = `https://robigo.co.uk/${route.path}`;
   let html = baseHtml;
 
@@ -262,6 +265,6 @@ for (const route of routes) {
 }
 
 // The home page also exposes its real introductory copy and service links before JS loads.
-const homeContent = `<main data-seo-prerender="true"><h1>Professional Carpet &amp; Upholstery Cleaning in Winchester</h1><p>Rugs, mattresses, ovens and chemical-free hard-floor steam cleaning also available.</p><p>Speak to Robert or send pictures to Robert on WhatsApp for a free quotation.</p><p>No Call-Out Charge · Minimum Booking £50 · 7 Days a Week</p><nav aria-label="Cleaning services">${routes.filter(r => r.prices || r.path === "commercial-cleaning-winchester").map(r => `<a href="/${r.path}">${escapeHtml(r.h1)}</a>`).join(" ")}</nav><p><a href="tel:+447777449931">Call 07777 449931</a> · <a href="https://wa.me/447777449931?text=Hi%20ROBIGO%2C%20I%20would%20like%20a%20quotation.">Request a WhatsApp quote</a></p></main>`;
+const homeContent = `<main data-seo-prerender="true"><h1>Professional Carpet &amp; Upholstery Cleaning in Winchester</h1><p>Rugs, mattresses, ovens and chemical-free hard-floor steam cleaning also available.</p><p>Speak to Robert or send pictures to Robert on WhatsApp for a free quotation.</p><p>No Call-Out Charge · Minimum Booking £50 · 7 Days a Week</p><nav aria-label="Cleaning services">${routes.filter(r => r.prices || r.path === "commercial-cleaning-winchester").map(r => `<a href="${r.path === carpet.path ? "/#carpet-details" : "/"+r.path}">${escapeHtml(r.h1)}</a>`).join(" ")}</nav><section id="carpet-details"><h2>${escapeHtml(carpet.h1)}</h2><p>${escapeHtml(carpet.intro)}</p><ul>${carpet.prices.map(([label,price])=>`<li>${escapeHtml(label)} ${escapeHtml(price)}</li>`).join("")}</ul>${carpet.faq.map(item=>`<h3>${escapeHtml(item.question)}</h3><p>${escapeHtml(item.answer)}</p>`).join("")}<h3>How long do carpets take to dry after cleaning?</h3><p>Drying time depends on carpet fibre, ventilation, room temperature and the level of cleaning required. We use professional extraction equipment and provide practical after-care advice.</p><h3>Can you remove stains and pet odours?</h3><p>We treat many common stains and pet-related odours with appropriate professional products. Complete removal cannot always be guaranteed.</p><h3>Do I need to move furniture?</h3><p>Please remove small and fragile belongings before the appointment. We can discuss larger furniture during your quotation.</p></section><p><a href="tel:+447777449931">Call 07777 449931</a> · <a href="https://wa.me/447777449931?text=Hi%20ROBIGO%2C%20I%20would%20like%20a%20quotation.">Request a WhatsApp quote</a></p></main>`;
 await writeFile(new URL("index.html", distDir), baseHtml.replace('<div id="root"></div>', `<div id="root">${homeContent}</div>`), "utf8");
-console.log("Prerendered " + (routes.length + 1) + " public SEO routes.");
+console.log("Prerendered " + (indexableRoutes.length + 1) + " public SEO routes.");

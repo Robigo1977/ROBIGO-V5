@@ -299,3 +299,8 @@
     align-self: end;
   }
 }
+
+.carpetDetails { padding: .5rem .65rem; color: #334155; line-height: 1.55; }
+.carpetDetails h3 { margin: .9rem 0 .3rem; }
+.carpetDetails p { margin: .35rem 0 .7rem; }
+.extras[id] { scroll-margin-top: 100px; }
