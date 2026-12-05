@@ -42,7 +42,36 @@ await check("robots.txt",async()=>{
   const r=await request(base+"/robots.txt");
   assert.equal(r.status,200);
   const s=await r.text();assert.match(s,/Sitemap:\s*https:\/\/robigo\.co\.uk\/sitemap\.xml/i);
-  assert.ok(!/^Disallow:\s*\/\s*$/mi.test(s),"whole site disallowed");
+  console.log("Public robots.txt:\n"+s);
+  // Cloudflare may inject separate restrictions for AI crawlers.
+  // Evaluate the applicable robots group, rather than unrelated user-agents.
+  const groups=[];let group=null;let hasRules=false;
+  for(const line of s.split(/\r?\n/)){
+    const match=line.replace(/#.*$/,"").trim().match(/^([\w-]+):\s*(.*)$/);
+    if(!match)continue;
+    const key=match[1].toLowerCase(),value=match[2].trim();
+    if(key==="user-agent"){
+      if(!group||hasRules){group={agents:[],rules:[]};groups.push(group);hasRules=false;}
+      group.agents.push(value.toLowerCase());
+    }else if(group&&(key==="allow"||key==="disallow")){
+      hasRules=true;group.rules.push({key,value});
+    }
+  }
+  for(const agent of ["googlebot","bingbot"]){
+    const specific=groups.filter(g=>g.agents.includes(agent));
+    const relevant=specific.length?specific:groups.filter(g=>g.agents.includes("*"));
+    console.log(JSON.stringify({agent,rules:relevant.flatMap(g=>g.rules)}));
+    for(const url of expected){
+      const pathname=new URL(url).pathname;
+      const matches=relevant.flatMap(g=>g.rules).filter(r=>{
+        if(!r.value)return false;
+        const exact=r.value.endsWith("$");
+        const pattern=(exact?r.value.slice(0,-1):r.value).split("*").map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,"\\  assert.ok(!/^Disallow:\s*\/\s*$/mi.test(s),"whole site disallowed");")).join(".*");
+        return new RegExp("^"+pattern+(exact?"$":"")).test(pathname);
+      }).sort((a,b)=>b.value.length-a.value.length || (a.key==="allow"?-1:1));
+      assert.notEqual(matches[0]?.key,"disallow",agent+" blocked at "+pathname);
+    }
+  }
 });
 await check("sitemap.xml",async()=>{
   const r=await request(base+"/sitemap.xml");
