@@ -155,7 +155,7 @@ try {
         }
         await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
         const floating=page.locator('a.floating-whatsapp');
-        if (width===1440 && path!=='/') {
+        if (width===1440 && new URL(page.url()).pathname!=='/') {
           await floating.waitFor({state:'visible',timeout:5000});
           await checkLink(floating);
         }
