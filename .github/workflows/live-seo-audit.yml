@@ -1,0 +1,17 @@
+name: ROBIGO public SEO audit
+on:
+  push:
+    branches: [agent/mobile-seo-audit-dec05]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  public-seo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/live-seo-audit.mjs

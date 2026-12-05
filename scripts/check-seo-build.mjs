@@ -33,6 +33,13 @@ for(const url of urls){
     assert.ok(html.includes('href="/">Visit the ROBIGO homepage'));
     assert.ok(html.includes('Professional Carpet Cleaning in Winchester'));
   }
+  if(path==="/" || path==="/carpet-cleaning-winchester"){
+    const match=html.match(/<link rel="preload" as="image" fetchpriority="high" href="([^"]+)" \/>/);
+    assert.ok(match, url+" hero preload missing");
+    const prefix=path==="/"?"carpet-clean-web-2026":"robigo-campaign-hero-mobile-safe";
+    assert.ok(match[1].startsWith("/assets/"+prefix+"-"),url+" incorrect hero preload");
+    assert.ok((await readFile(new URL(match[1].slice(1),base))).length>0);
+  }
   console.log("PASS "+url);
 }
 console.log("Verified "+urls.length+" indexable HTML pages.");

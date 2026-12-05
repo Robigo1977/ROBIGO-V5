@@ -118,6 +118,18 @@ try {
         await page.goto(url+path, {waitUntil:'domcontentloaded'});
         await page.locator('footer#contact a[href="tel:+447777449931"]').waitFor();
         await page.evaluate(()=>document.fonts.ready);
+        const canonicalPath=path==="/business"?"/commercial-cleaning-winchester":path;
+        await page.waitForFunction(expected => {
+          const links=document.querySelectorAll('link[rel="canonical"]');
+          const robots=document.querySelectorAll('meta[name="robots"]');
+          const desc=document.querySelectorAll('meta[name="description"]');
+          return links.length===1 && links[0].getAttribute("href")===expected && robots.length===1 && !/noindex|nofollow/i.test(robots[0].getAttribute("content")??"") && desc.length===1;
+        }, 'https://robigo.co.uk'+canonicalPath);
+        if(path==="/" || path==="/carpet-cleaning-winchester"){
+          const preload=await page.locator('link[rel="preload"][as="image"]').getAttribute('href');
+          assert.ok(preload, path+' hero preload missing');
+          await page.waitForFunction(href=>Array.from(document.images).some(img=>img.currentSrc===new URL(href,location.origin).href && img.complete && img.naturalWidth>0),preload);
+        }
         await page.evaluate(() => {
           window.__contactClicks = [];
           document.addEventListener('click', event => {

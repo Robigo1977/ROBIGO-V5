@@ -1,8 +1,14 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 
 const distDir = new URL("../dist/", import.meta.url);
 const baseHtml = await readFile(new URL("index.html", distDir), "utf8");
+const builtAssets = await readdir(new URL("assets/", distDir));
+function preloadHero(html, prefix) {
+  const matches = builtAssets.filter(name => name.startsWith(prefix + "-") && /\.(?:jpg|jpeg|webp|png)$/i.test(name));
+  if (matches.length !== 1) throw new Error("Expected one hero asset for " + prefix);
+  return html.replace("<head>", '<head>\n    <link rel="preload" as="image" fetchpriority="high" href="/assets/' + matches[0] + '" />');
+}
 const serviceContent = JSON.parse(await readFile(new URL("../src/seo/service-content.json", import.meta.url), "utf8"));
 
 const areas = [
@@ -228,7 +234,7 @@ function staticContent(route) {
 
 for (const route of routes) {
   const canonical = `https://robigo.co.uk/${route.path}`;
-  let html = baseHtml;
+  let html = route.path === "carpet-cleaning-winchester" ? preloadHero(baseHtml, "robigo-campaign-hero-mobile-safe") : baseHtml;
 
   html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(route.title)}</title>`);
   // Match tags regardless of whitespace or attribute order in Vite output.
@@ -264,5 +270,5 @@ for (const route of routes) {
 
 // The home page also exposes its real introductory copy and service links before JS loads.
 const homeContent = `<main data-seo-prerender="true"><h1>Professional Carpet &amp; Upholstery Cleaning in Winchester</h1><p>Rugs, mattresses, ovens and chemical-free hard-floor steam cleaning also available.</p><p>Speak to Robert or send pictures to Robert on WhatsApp for a free quotation.</p><p>No Call-Out Charge · Minimum Booking £50 · 7 Days a Week</p><nav aria-label="Cleaning services">${routes.filter(r => r.prices || r.path === "commercial-cleaning-winchester").map(r => `<a href="/${r.path}">${escapeHtml(r.h1)}</a>`).join(" ")}</nav><section id="services"><h2>Our Cleaning Services in Winchester</h2>${routes.filter(r => r.prices).map(r => `<article><h3><a href="/${r.path}">${escapeHtml(r.h1)}</a></h3><details><summary>View prices</summary><ul>${r.prices.map(([label,price])=>`<li>${escapeHtml(label)} ${escapeHtml(price)}</li>`).join("")}</ul></details></article>`).join("")}</section><p><a href="tel:+447777449931">Call 07777 449931</a> · <a href="https://wa.me/447777449931?text=Hi%20ROBIGO%2C%20I%20would%20like%20a%20quotation.">Request a WhatsApp quote</a></p></main>`;
-await writeFile(new URL("index.html", distDir), baseHtml.replace('<div id="root"></div>', `<div id="root">${homeContent}</div>`), "utf8");
+await writeFile(new URL("index.html", distDir), preloadHero(baseHtml, "carpet-clean-web-2026").replace('<div id="root"></div>', `<div id="root">${homeContent}</div>`), "utf8");
 console.log("Prerendered " + (routes.length + 1) + " public SEO routes.");

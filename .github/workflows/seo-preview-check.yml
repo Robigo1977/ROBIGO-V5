@@ -1,7 +1,7 @@
 name: ROBIGO SEO preview checks
 on:
   push:
-    branches: [master, agent/seo-canonical-cleanup, agent/local-search-content-nov29, agent/review-password-recovery-nov29, agent/seo-preserve-carpet-dec05]
+    branches: [master, agent/seo-canonical-cleanup, agent/local-search-content-nov29, agent/review-password-recovery-nov29, agent/seo-preserve-carpet-dec05, agent/mobile-seo-audit-dec05]
   pull_request:
     branches: [master]
 permissions:
