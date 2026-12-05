@@ -1,4 +1,4 @@
-import { Helmet } from "react-helmet-async";
+import { useEffect } from "react";
 import type { SEOConfig } from "./seoTypes";
 
 interface SEOProps {
@@ -6,90 +6,58 @@ interface SEOProps {
   schema?: object | object[];
 }
 
+// Keep the prerendered HTML metadata and rendered metadata in agreement.
+// Reuse the existing tags instead of creating a second canonical or robots tag.
+function setHeadAttribute(selector: string, tag: "meta" | "link", attributes: Record<string, string>) {
+  const nodes = Array.from(document.head.querySelectorAll(selector));
+  const node = nodes[0] ?? document.createElement(tag);
+  for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+  if (!node.parentNode) document.head.appendChild(node);
+  for (const duplicate of nodes.slice(1)) duplicate.remove();
+}
+
 export default function SEO({ config, schema }: SEOProps) {
-  const schemas = Array.isArray(schema) ? schema : schema ? [schema] : [];
+  useEffect(() => {
+    const snapshots = Array.from(document.head.querySelectorAll('title, link[rel="canonical"], meta[name="description"], meta[name="robots"], meta[property^="og:"], meta[name^="twitter:"], script[type="application/ld+json"]'))
+      .map(node => ({ node: node.cloneNode(true), original: node }));
+    const setMeta = (attribute: "name" | "property", key: string, value: string) =>
+      setHeadAttribute(`meta[${attribute}="${key}"]`, "meta", { [attribute]: key, content: value });
 
-  return (
-    <Helmet>
-      <title>{config.title}</title>
-
-      <meta
-        name="description"
-        content={config.description}
-      />
-
-      <link
-        rel="canonical"
-        href={config.canonical}
-      />
-
-      <meta property="og:type" content="website" />
-      <meta property="og:url" content={config.canonical} />
-      <meta
-        property="og:title"
-        content={config.ogTitle ?? config.title}
-      />
-      <meta
-        property="og:description"
-        content={config.ogDescription ?? config.description}
-      />
-
-      {config.ogImage && (
-        <>
-          <meta
-            property="og:image"
-            content={config.ogImage}
-          />
-          <meta
-            property="og:image:alt"
-            content={config.ogTitle ?? config.title}
-          />
-        </>
-      )}
-
-      <meta name="twitter:card" content="summary_large_image" />
-      <meta
-        name="twitter:title"
-        content={config.twitterTitle ?? config.title}
-      />
-      <meta
-        name="twitter:description"
-        content={config.twitterDescription ?? config.description}
-      />
-
-      {config.twitterImage && (
-        <>
-          <meta
-            name="twitter:image"
-            content={config.twitterImage}
-          />
-          <meta
-            name="twitter:image:alt"
-            content={config.twitterTitle ?? config.title}
-          />
-        </>
-      )}
-
-      {config.noIndex ? (
-        <meta
-          name="robots"
-          content="noindex,nofollow"
-        />
-      ) : (
-        <meta
-          name="robots"
-          content="index,follow,max-image-preview:large"
-        />
-      )}
-
-      {schemas.map((item, index) => (
-        <script
-          key={index}
-          type="application/ld+json"
-        >
-          {JSON.stringify(item)}
-        </script>
-      ))}
-    </Helmet>
-  );
+    document.title = config.title;
+    setHeadAttribute('link[rel="canonical"]', "link", { rel: "canonical", href: config.canonical });
+    setMeta("name", "description", config.description);
+    setMeta("name", "robots", config.noIndex ? "noindex,nofollow" : "index,follow,max-image-preview:large");
+    setMeta("property", "og:type", "website");
+    setMeta("property", "og:url", config.canonical);
+    setMeta("property", "og:title", config.ogTitle ?? config.title);
+    setMeta("property", "og:description", config.ogDescription ?? config.description);
+    if (config.ogImage) {
+      setMeta("property", "og:image", config.ogImage);
+      setMeta("property", "og:image:alt", config.ogTitle ?? config.title);
+    }
+    setMeta("name", "twitter:card", "summary_large_image");
+    setMeta("name", "twitter:title", config.twitterTitle ?? config.title);
+    setMeta("name", "twitter:description", config.twitterDescription ?? config.description);
+    if (config.twitterImage) {
+      setMeta("name", "twitter:image", config.twitterImage);
+      setMeta("name", "twitter:image:alt", config.twitterTitle ?? config.title);
+    }
+    const schemas = Array.isArray(schema) ? schema : schema ? [schema] : [];
+    for (const item of schemas) {
+      const id = (item as { "@id"?: string })["@id"];
+      if (id && Array.from(document.head.querySelectorAll('script[type="application/ld+json"]')).some(node => {
+        try { return JSON.parse(node.textContent ?? "")["@id"] === id; } catch { return false; }
+      })) continue;
+      const script = document.createElement("script");
+      script.type = "application/ld+json";
+      script.dataset.robigoSeo = "true";
+      script.textContent = JSON.stringify(item);
+      document.head.appendChild(script);
+    }
+    return () => {
+      document.head.querySelectorAll('title, link[rel="canonical"], meta[name="description"], meta[name="robots"], meta[property^="og:"], meta[name^="twitter:"], script[type="application/ld+json"]').forEach(node => node.remove());
+      for (const { node } of snapshots) document.head.appendChild(node);
+    };
+  }, [config, schema]);
+  return null;
 }
