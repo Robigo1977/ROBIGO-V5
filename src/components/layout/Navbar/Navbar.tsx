@@ -36,7 +36,7 @@ export default function Navbar() {
             <a href="/#services">Services</a>
             <a href="/more-about-robigo#pricing">Prices</a>
             <a href="/more-about-robigo#reviews">Reviews</a>
-            <a href="https://wa.me/447777449931">WhatsApp</a>
+            <a href={site.whatsappMessage()}>WhatsApp</a>
           </nav>
         </div>
       </Container>

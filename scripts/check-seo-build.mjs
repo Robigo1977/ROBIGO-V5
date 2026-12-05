@@ -25,7 +25,14 @@ for(const url of urls){
     for(const faq of service.faq) assert.ok(html.includes(esc(faq.answer)),url+" FAQ");
     assert.ok(html.includes("£50 minimum total residential booking"),url+" minimum booking");
   }
-  if(path==="/") for(const service of Object.values(content)) assert.ok(html.includes('href="/'+service.path+'"'),"Missing home service link "+service.path);
+  if(path==="/") {
+    for(const service of Object.values(content)) assert.ok(html.includes('href="/'+service.path+'"'),"Missing home service link "+service.path);
+    assert.ok(html.includes('id="services"') && html.includes("Single Room £30") && html.includes("Stairs £2 / step"));
+  }
+  if(path==="/carpet-cleaning-winchester"){
+    assert.ok(html.includes('href="/">Visit the ROBIGO homepage'));
+    assert.ok(html.includes('Professional Carpet Cleaning in Winchester'));
+  }
   console.log("PASS "+url);
 }
 console.log("Verified "+urls.length+" indexable HTML pages.");

@@ -396,3 +396,6 @@
     transition: none;
   }
 }
+
+.homeLink { display: block; width: fit-content; max-width: 100%; margin: .9rem auto 0; padding: .65rem .9rem; border-radius: .6rem; background: #fff; color: #0b4f7a; text-align: center; font-weight: 750; line-height: 1.4; text-decoration: underline; text-underline-offset: .18em; }
+.homeLink:focus-visible { outline: 3px solid #0f6cbd; outline-offset: 3px; }

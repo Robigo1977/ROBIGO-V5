@@ -19,6 +19,13 @@ try {
     try {
       await page.goto(url, { waitUntil: 'domcontentloaded' });
       await page.locator('#services').waitFor();
+      await page.goto(url+'/carpet-cleaning-winchester?utm_source=chatgpt.com',{waitUntil:'domcontentloaded'});
+      await page.getByRole('heading',{level:1,name:'Professional Carpet Cleaning in Winchester'}).waitFor();
+      assert.equal(new URL(page.url()).pathname,'/carpet-cleaning-winchester');
+      assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'),'https://robigo.co.uk/carpet-cleaning-winchester');
+      await page.getByRole('link',{name:'Visit the ROBIGO homepage – all cleaning services, prices & reviews'}).click();
+      await page.waitForURL(url+'/');
+      await page.locator('#services').waitFor();
       await page.evaluate(()=>document.fonts.ready);
       await page.getByText('Loading customer reviews...').waitFor({state:'hidden'});
       const before = await page.evaluate(()=>({height:document.documentElement.scrollHeight,width:document.documentElement.scrollWidth,viewport:innerWidth}));

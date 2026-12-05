@@ -1,7 +1,7 @@
 name: ROBIGO mobile preview checks
 on:
   push:
-    branches: [agent/nov27-review-fixes, agent/nov27-mobile-compact, agent/seo-canonical-cleanup, agent/local-search-content-nov29, agent/review-password-recovery-nov29]
+    branches: [agent/nov27-review-fixes, agent/nov27-mobile-compact, agent/seo-canonical-cleanup, agent/local-search-content-nov29, agent/review-password-recovery-nov29, agent/seo-preserve-carpet-dec05]
   pull_request:
     branches: [agent/nov27-review-fixes]
   workflow_dispatch:

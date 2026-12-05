@@ -37,6 +37,7 @@ export default function Hero() {
           <Button href={site.whatsappMessage("Hi ROBIGO, I would like a free quotation for carpet cleaning.")} target="_blank" rel="noopener noreferrer" size="lg">
             Get My Free Quote
           </Button>
+          <a className={styles.homeLink} href="/">Visit the ROBIGO homepage – all cleaning services, prices &amp; reviews</a>
         </div>
       </Container>
     </section>
