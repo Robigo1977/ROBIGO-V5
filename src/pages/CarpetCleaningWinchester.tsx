@@ -27,6 +27,7 @@ const carpetServiceSchema = {
 const breadcrumbSchema = {
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
+  "@id": "https://robigo.co.uk/carpet-cleaning-winchester#breadcrumb",
   itemListElement: [
     {
       "@type": "ListItem",

@@ -256,6 +256,31 @@ for (const route of routes) {
   setMeta("name", "twitter:image", image);
   setMeta("property", "og:image:alt", route.h1);
   setMeta("name", "twitter:image:alt", route.h1);
+  if (route.path === "carpet-cleaning-winchester") {
+    const structured = [
+      {
+        "@context": "https://schema.org",
+        "@type": "Service",
+        "@id": canonical + "#service",
+        name: "Carpet Cleaning in Winchester",
+        serviceType: "Professional Carpet Cleaning",
+        provider: { "@id": "https://robigo.co.uk/#business" },
+        areaServed: areas.map(name => ({ "@type": "Place", name })),
+        url: canonical,
+        description: "Professional carpet cleaning in Winchester with simple room prices, a £50 minimum booking and no call-out charge."
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "@id": canonical + "#breadcrumb",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "ROBIGO", item: "https://robigo.co.uk/" },
+          { "@type": "ListItem", position: 2, name: "Carpet Cleaning Winchester", item: canonical }
+        ]
+      }
+    ];
+    html = html.replace("</head>", () => structured.map(item => '<script type="application/ld+json">' + JSON.stringify(item).replaceAll("<", "\\u003c") + "</script>").join("\n") + "</head>");
+  }
   html = html.replace(
     '<div id="root"></div>',
     `<div id="root">${staticContent(route)}</div>`,
@@ -269,6 +294,6 @@ for (const route of routes) {
 }
 
 // The home page also exposes its real introductory copy and service links before JS loads.
-const homeContent = `<main data-seo-prerender="true"><h1>Professional Carpet &amp; Upholstery Cleaning in Winchester</h1><p>Rugs, mattresses, ovens and chemical-free hard-floor steam cleaning also available.</p><p>Speak to Robert or send pictures to Robert on WhatsApp for a free quotation.</p><p>No Call-Out Charge · Minimum Booking £50 · 7 Days a Week</p><nav aria-label="Cleaning services">${routes.filter(r => r.prices || r.path === "commercial-cleaning-winchester").map(r => `<a href="/${r.path}">${escapeHtml(r.h1)}</a>`).join(" ")}</nav><section id="services"><h2>Our Cleaning Services in Winchester</h2>${routes.filter(r => r.prices).map(r => `<article><h3><a href="/${r.path}">${escapeHtml(r.h1)}</a></h3><details><summary>View prices</summary><ul>${r.prices.map(([label,price])=>`<li>${escapeHtml(label)} ${escapeHtml(price)}</li>`).join("")}</ul></details></article>`).join("")}</section><p><a href="tel:+447777449931">Call 07777 449931</a> · <a href="https://wa.me/447777449931?text=Hi%20ROBIGO%2C%20I%20would%20like%20a%20quotation.">Request a WhatsApp quote</a></p></main>`;
+const homeContent = `<main data-seo-prerender="true"><h1>Professional Carpet &amp; Upholstery Cleaning in Winchester</h1><p>Rugs, mattresses, ovens and chemical-free hard-floor steam cleaning also available.</p><p>Speak to Robert or send pictures to Robert on WhatsApp for a free quotation.</p><p>No Call-Out Charge · Minimum Booking £50 · 7 Days a Week</p><nav aria-label="Cleaning services">${routes.filter(r => r.prices || r.path === "commercial-cleaning-winchester").map(r => `<a href="/${r.path}">${escapeHtml(r.h1)}</a>`).join(" ")}</nav><section id="services"><h2>Our Cleaning Services in Winchester</h2>${routes.filter(r => r.prices).map(r => `<article><h3><a href="/${r.path}">${escapeHtml(r.h1)}</a></h3><details><summary>View prices</summary><ul>${r.prices.map(([label,price])=>`<li>${escapeHtml(label)} ${escapeHtml(price)}</li>`).join("")}</ul></details></article>`).join("")}</section><section id="meet-robert"><h2>Meet Robert from ROBIGO</h2><p>ROBIGO is a local Winchester cleaning service. Robert handles your enquiry personally, explains the price clearly before the job and uses professional Kärcher equipment for the right cleaning method.</p><p><a href="/more-about-robigo">Discover the ROBIGO difference</a></p></section><section id="service-areas"><h2>Professional Cleaning in Winchester &amp; Nearby Areas</h2><p>ROBIGO provides carpet, upholstery, mattress, oven and chemical-free hard-floor steam cleaning across Winchester and nearby Hampshire communities. Free call-out. Minimum total booking £50.</p><ul>${areas.map(area => `<li>${escapeHtml(area)}</li>`).join("")}</ul></section><p><a href="tel:+447777449931">Call 07777 449931</a> · <a href="https://wa.me/447777449931?text=Hi%20ROBIGO%2C%20I%20would%20like%20a%20quotation.">Request a WhatsApp quote</a></p></main>`;
 await writeFile(new URL("index.html", distDir), preloadHero(baseHtml, "carpet-clean-web-2026").replace('<div id="root"></div>', `<div id="root">${homeContent}</div>`), "utf8");
 console.log("Prerendered " + (routes.length + 1) + " public SEO routes.");

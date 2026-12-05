@@ -2,7 +2,7 @@ export const businessSchema = {
   "@context": "https://schema.org",
   "@graph": [
     {
-      "@type": ["CleaningService", "ProfessionalService"],
+      "@type": "LocalBusiness",
       "@id": "https://robigo.co.uk/#business",
       name: "ROBIGO",
       legalName: "ROBIGO",
@@ -27,17 +27,6 @@ export const businessSchema = {
         { "@type": "Place", name: "Compton" },
         { "@type": "Place", name: "Hursley" },
         { "@type": "Place", name: "Otterbourne" },
-      ],
-      serviceType: [
-        "Carpet Cleaning",
-        "Upholstery Cleaning",
-        "Sofa Cleaning",
-        "Rug Cleaning",
-        "Mattress Cleaning",
-        "Chemical-Free Hard-Floor Steam Cleaning",
-        "Oven Cleaning",
-        "Pet Odour Treatment",
-        "Stain Treatment",
       ],
       openingHoursSpecification: [
         {

@@ -3,34 +3,7 @@ import serviceContent from "../../../seo/service-content.json";
 
 import styles from "./CarpetCleaningPage.module.css";
 
-const questions = [
-  ...serviceContent.carpet.faq,
-  {
-    question: "How long do carpets take to dry after cleaning?",
-    answer:
-      "Drying time depends on the carpet fibre, ventilation, room temperature and the level of cleaning required. We use professional extraction equipment to remove as much moisture as possible and provide practical after-care advice.",
-  },
-  {
-    question: "Can you remove stains and pet odours?",
-    answer:
-      "We treat many common stains and pet-related odours using appropriate professional products. Results depend on the substance, carpet fibre and how long the contamination has been present, so complete removal cannot always be guaranteed.",
-  },
-  {
-    question: "Do I need to move my furniture?",
-    answer:
-      "Please remove small and fragile belongings before the appointment. We can discuss larger furniture during your quotation and agree on the safest practical approach.",
-  },
-  {
-    question: "Which areas around Winchester do you serve?",
-    answer:
-      "We serve Winchester, Eastleigh, Chandler’s Ford, Shawford, Compton, Otterbourne, Twyford, King’s Worthy and Hursley.",
-  },
-  {
-    question: "How can I request a free quotation?",
-    answer:
-      "Send ROBIGO a WhatsApp message with a few photographs and a short description of the areas you would like cleaned. Robert will personally review your message and respond with the next steps.",
-  },
-];
+const questions = serviceContent.carpet.faq;
 
 export default function FAQ() {
   return (

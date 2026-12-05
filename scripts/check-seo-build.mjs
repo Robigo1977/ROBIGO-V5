@@ -28,10 +28,17 @@ for(const url of urls){
   if(path==="/") {
     for(const service of Object.values(content)) assert.ok(html.includes('href="/'+service.path+'"'),"Missing home service link "+service.path);
     assert.ok(html.includes('id="services"') && html.includes("Single Room £30") && html.includes("Stairs £2 / step"));
+    assert.ok(html.includes('id="meet-robert"') && html.includes('id="service-areas"') && html.includes("Hursley"));
   }
+  const schemas=[...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m=>JSON.parse(m[1]));
+  assert.equal(schemas.filter(s=>s["@id"]==="https://robigo.co.uk/#business").length,1,url+" business identity");
+  assert.ok(schemas.some(s=>s["@id"]==="https://robigo.co.uk/#business"&&s["@type"]==="LocalBusiness"),url+" business type");
   if(path==="/carpet-cleaning-winchester"){
     assert.ok(html.includes('href="/">Visit the ROBIGO homepage'));
     assert.ok(html.includes('Professional Carpet Cleaning in Winchester'));
+    assert.equal(content.carpet.faq.length,6);
+    assert.ok(schemas.some(s=>s["@id"]===url+"#service"&&s["@type"]==="Service"&&s.url===url));
+    assert.ok(schemas.some(s=>s["@id"]===url+"#breadcrumb"&&s["@type"]==="BreadcrumbList"));
   }
   if(path==="/" || path==="/carpet-cleaning-winchester"){
     const match=html.match(/<link rel="preload" as="image" fetchpriority="high" href="([^"]+)" \/>/);

@@ -25,6 +25,9 @@ try {
       await page.waitForFunction(() => document.querySelectorAll('link[rel="canonical"]').length === 1 && document.querySelector('link[rel="canonical"]')?.getAttribute('href') === 'https://robigo.co.uk/carpet-cleaning-winchester');
       assert.equal(await page.locator('meta[name="robots"]').count(),1);
       assert.equal(await page.locator('meta[name="description"]').count(),1);
+      assert.equal(await page.locator('#carpet-cleaning-faq').count(),1);
+      await page.getByText('How long do carpets take to dry after cleaning?',{exact:true}).waitFor();
+      assert.equal(await page.getByText('How long do carpets take to dry after cleaning?',{exact:true}).count(),1);
       await page.getByRole('link',{name:'Visit the ROBIGO homepage – all cleaning services, prices & reviews'}).click();
       await page.waitForURL(url+'/');
       await page.locator('#services').waitFor();
