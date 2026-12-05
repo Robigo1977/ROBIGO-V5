@@ -66,7 +66,7 @@ await check("robots.txt",async()=>{
       const matches=relevant.flatMap(g=>g.rules).filter(r=>{
         if(!r.value)return false;
         const exact=r.value.endsWith("$");
-        const pattern=(exact?r.value.slice(0,-1):r.value).split("*").map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,"\\  assert.ok(!/^Disallow:\s*\/\s*$/mi.test(s),"whole site disallowed");")).join(".*");
+        const pattern=(exact?r.value.slice(0,-1):r.value).split("*").map(x=>x.replace(/[^a-zA-Z0-9/_-]/g, ch=>String.fromCharCode(92)+ch)).join(".*");
         return new RegExp("^"+pattern+(exact?"$":"")).test(pathname);
       }).sort((a,b)=>b.value.length-a.value.length || (a.key==="allow"?-1:1));
       assert.notEqual(matches[0]?.key,"disallow",agent+" blocked at "+pathname);
