@@ -43,7 +43,7 @@ for(const url of urls){
   if(path==="/" || path==="/carpet-cleaning-winchester"){
     const match=html.match(/<link rel="preload" as="image" fetchpriority="high" href="([^"]+)" \/>/);
     assert.ok(match, url+" hero preload missing");
-    const prefix=path==="/"?"carpet-clean-web-2026":"robigo-campaign-hero-mobile-safe";
+    const prefix=path==="/"?"robert-robigo-winchester":"robigo-campaign-hero-mobile-safe";
     assert.ok(match[1].startsWith("/assets/"+prefix+"-"),url+" incorrect hero preload");
     assert.ok((await readFile(new URL(match[1].slice(1),base))).length>0);
   }
