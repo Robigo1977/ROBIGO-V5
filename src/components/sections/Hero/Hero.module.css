@@ -195,7 +195,7 @@
   }
 
   /* Keep the portrait and contact panel in flow, including on compact phones. */
-  :global(#main-content) :global(#home) > .heroContent {
+  :global(#main-content) :global(#home) > .heroContent:first-of-type {
     min-height: 0;
   }
 
@@ -285,7 +285,7 @@
 }
 
 /* Approved homepage design; the business heading remains the single H1. */
-:global(#main-content) > .hero {
+:global(#main-content) > .hero:global(#home) {
   display: grid;
   grid-template-columns: 1fr;
   justify-items: center;
@@ -314,7 +314,7 @@
   object-fit: cover;
   margin: 0 auto;
 }
-:global(#main-content) :global(#home) > .heroContent {
+:global(#main-content) :global(#home) > .heroContent:first-of-type {
   width: min(calc(100% - 1.5rem), 660px);
   min-height: 0;
   align-items: center;
@@ -358,13 +358,13 @@
   .contactButton strong { font-size: .82rem; }
 }
 @media (min-width: 768px) {
-  :global(#main-content) > .hero {
+  :global(#main-content) > .hero:global(#home) {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     column-gap: clamp(1rem, 3vw, 3rem);
     padding-inline: max(1.25rem, calc((100% - 1180px)/2));
   }
   .slogan, .ticker { grid-column: 1 / -1; }
   .heroPhoto { width: min(100%, 450px); margin-bottom: 1.5rem; }
-  :global(#main-content) :global(#home) > .heroContent { width: 100%; padding: 0 0 1.5rem; }
+  :global(#main-content) :global(#home) > .heroContent:first-of-type { width: 100%; padding: 0 0 1.5rem; }
   .ticker { width: calc(100% + max(2.5rem, calc(100vw - 1180px))); }
 }
