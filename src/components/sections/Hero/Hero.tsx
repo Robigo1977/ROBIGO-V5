@@ -18,6 +18,7 @@ const places = [
 export default function Hero() {
   return (
     <section id="home" className={styles.hero} aria-labelledby="hero-title">
+      <p className={styles.slogan}>QUICK <span>&amp; CHEAP!</span></p>
       <img
         className={styles.heroPhoto}
         src={heroImage}
@@ -30,12 +31,13 @@ export default function Hero() {
 
       <div className={styles.heroContent}>
         <div className={styles.contactPanel}>
-          <HeroButtons />
           <h1 id="hero-title">Professional Carpet & Upholstery Cleaning in Winchester</h1>
+          <HeroButtons />
           <p className={styles.heroText}>
-            Rugs, mattresses, ovens and chemical-free hard-floor steam cleaning also available.
+            <span>Rugs • Mattresses • Ovens</span>
+            <span>Chemical-Free Hard-Floor Steam Cleaning</span>
           </p>
-          <p className={styles.heroText}>Speak to Robert or send pictures to Robert on WhatsApp for a free quotation.</p>
+          <p className={styles.heroText}>Free quotes by phone or WhatsApp.</p>
           <div className={styles.heroTrust} aria-label="ROBIGO booking information">
             <span>✓ No Call-Out Charge</span>
             <span>✓ Minimum Booking £50</span>
