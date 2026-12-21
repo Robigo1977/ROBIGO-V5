@@ -1,7 +1,7 @@
 import HeroButtons from "./HeroButtons";
 import styles from "./Hero.module.css";
 
-import heroImage from "../../../assets/optimized/approved/carpet-clean-web-2026.jpg";
+import heroImage from "../../../assets/optimized/approved/robert-robigo-winchester.webp";
 
 const places = [
   "Winchester",
@@ -21,9 +21,9 @@ export default function Hero() {
       <img
         className={styles.heroPhoto}
         src={heroImage}
-        alt="Professional carpet cleaning by ROBIGO in Winchester"
-        width="480"
-        height="853"
+        alt="Robert, owner of ROBIGO Carpet & Upholstery Cleaning in Winchester"
+        width="560"
+        height="560"
         fetchPriority="high"
         decoding="async"
       />
